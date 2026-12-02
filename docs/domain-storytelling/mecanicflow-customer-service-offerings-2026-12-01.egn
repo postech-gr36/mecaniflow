@@ -366,7 +366,7 @@
       "id": "srv_n3",
       "x": 996,
       "y": 655,
-      "text": "only removes if the service is no longer needed in the shop menu",
+      "text": "only removes if the service is no longer needed in the catalog",
       "number": 65,
       "height": 65,
       "width": 170
@@ -393,7 +393,7 @@
       "y": 233
     },
     {
-      "info": "Shop Service Menu Management"
+      "info": "Service Catalog Management"
     },
     {
       "version": "3.2.1"
