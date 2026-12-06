@@ -120,7 +120,7 @@ O cliente pode consultar o progresso da sua OS via API.
 | Documentação da API | Swagger / OpenAPI |
 | Testes | `go test` <!-- TODO: libs auxiliares (testify, testcontainers, ...) --> |
 | Containerização | Docker e Docker Compose |
-| Análise de vulnerabilidades | `TODO` (ex.: `govulncheck`, Trivy) |
+| Análise de vulnerabilidades | [ZAP](https://www.zaproxy.org) (antigo OWASP ZAP), com base no [OWASP Top 10](https://owasp.org/Top10/) |
 | Domain Storytelling | [Egon.io](https://egon.io) |
 | Event Storming | [Miro](https://miro.com) |
 
@@ -229,7 +229,8 @@ curl -X POST http://localhost:TODO/TODO/login \
 mecaniflow/
 ├── docs/
 │   ├── ddd/                   # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
-│   └── domain-storytelling/   # Domain Stories do Egon.io (.egn)
+│   ├── domain-storytelling/   # Domain Stories do Egon.io (.egn)
+│   └── security/              # Relatório de vulnerabilidades do ZAP
 ├── LICENSE
 └── README.md
 ```
@@ -261,9 +262,29 @@ mecaniflow/
 
 ## Análise de vulnerabilidades
 
-<!-- TODO: informar a ferramenta utilizada, como executá-la e o link para o relatório no repositório. -->
+A análise é feita com o **[ZAP](https://www.zaproxy.org)** (antigo OWASP ZAP). Ele roda o *API Scan*, uma análise dinâmica (DAST) da API em execução, e usa o **[OWASP Top 10](https://owasp.org/Top10/)** como referência para classificar os achados. O ZAP lê a especificação OpenAPI gerada pelo Swagger e testa todos os endpoints. Entre os riscos verificados estão injeção, falhas de autenticação e de controle de acesso, configuração insegura e cabeçalhos de segurança ausentes.
 
-`TODO`
+Com a aplicação em execução (`docker compose up`), gere um token JWT (ver [Autenticação](#autenticação-e-credenciais-de-demonstração)) e rode:
+
+```bash
+export TOKEN=<token JWT>
+
+docker run --rm -v "$(pwd)/docs/security:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
+  zap-api-scan.py \
+    -t http://host.docker.internal:TODO/swagger/doc.json \
+    -f openapi \
+    -r zap-report.html \
+    -z "-config replacer.full_list(0).description=auth \
+        -config replacer.full_list(0).enabled=true \
+        -config replacer.full_list(0).matchtype=REQ_HEADER \
+        -config replacer.full_list(0).matchstr=Authorization \
+        -config replacer.full_list(0).regex=false \
+        -config replacer.full_list(0).replacement=Bearer\ $TOKEN"
+```
+
+O parâmetro `-z` injeta o cabeçalho `Authorization` em todas as requisições. Assim o ZAP também testa as APIs administrativas protegidas por JWT.
+
+**Relatório:** [`docs/security/zap-report.html`](docs/security/zap-report.html) <!-- TODO: versionar o relatório e resumir os achados por categoria do OWASP Top 10 e as correções aplicadas. -->
 
 ## Vídeo da entrega
 
