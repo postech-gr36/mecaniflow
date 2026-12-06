@@ -72,6 +72,7 @@ stateDiagram-v2
     Received --> InDiagnosis: start diagnosis
     InDiagnosis --> AwaitingApproval: quote generated
     AwaitingApproval --> InProgress: quote approved
+    AwaitingApproval --> Completed: quote rejected
     InProgress --> Completed: services finished
     Completed --> Delivered: vehicle picked up
     Delivered --> [*]
@@ -81,7 +82,7 @@ stateDiagram-v2
     InProgress: In progress
 ```
 
-<!-- TODO: ajustar o diagrama às regras de transição implementadas (ex.: destino de um orçamento rejeitado). -->
+Quando o orçamento é **recusado**, nenhum serviço é executado e a OS vai direto para **Finalizada**. Depois disso, ela segue para **Entregue** quando o veículo é retirado.
 
 O cliente pode consultar o progresso da sua OS via API.
 
