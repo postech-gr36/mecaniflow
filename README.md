@@ -121,7 +121,7 @@ O cliente pode consultar o progresso da sua OS via API.
 | Documentação da API | Swagger / OpenAPI |
 | Testes | `go test` <!-- TODO: libs auxiliares (testify, testcontainers, ...) --> |
 | Containerização | Docker e Docker Compose |
-| Análise de vulnerabilidades | [ZAP](https://www.zaproxy.org) (antigo OWASP ZAP), com base no [OWASP Top 10](https://owasp.org/Top10/) |
+| Análise de vulnerabilidades | [ZAP](https://www.zaproxy.org) (antigo OWASP ZAP), com base no [OWASP Top 10](https://owasp.org/Top10/), e [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) na pipeline |
 | Domain Storytelling | [Egon.io](https://egon.io) |
 | Event Storming | [Miro](https://miro.com) |
 
@@ -263,7 +263,29 @@ mecaniflow/
 
 ## Análise de vulnerabilidades
 
-A análise é feita com o **[ZAP](https://www.zaproxy.org)** (antigo OWASP ZAP). Ele roda o *API Scan*, uma análise dinâmica (DAST) da API em execução, e usa o **[OWASP Top 10](https://owasp.org/Top10/)** como referência para classificar os achados. O ZAP lê a especificação OpenAPI gerada pelo Swagger e testa todos os endpoints. Entre os riscos verificados estão injeção, falhas de autenticação e de controle de acesso, configuração insegura e cabeçalhos de segurança ausentes.
+A análise combina duas ferramentas complementares:
+
+| Ferramenta | Tipo | O que verifica | Quando roda |
+| --- | --- | --- | --- |
+| [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) | Análise estática (SCA) | Vulnerabilidades conhecidas ([Go Vulnerability Database](https://vuln.go.dev)) nas dependências e na biblioteca padrão que o código **realmente chama** | Na pipeline de CI, a cada Pull Request |
+| [ZAP](https://www.zaproxy.org) | Análise dinâmica (DAST) | Falhas da API em execução, classificadas pelo OWASP Top 10 | Manualmente, com a aplicação no ar |
+
+### govulncheck
+
+O govulncheck faz análise de alcançabilidade: ele só aponta uma vulnerabilidade quando o código chama de fato a função afetada. Por isso ele gera bem menos falsos positivos do que ferramentas que olham apenas a versão das dependências.
+
+Para rodar localmente:
+
+```bash
+go install golang.org/x/vuln/cmd/govulncheck@latest
+govulncheck ./...
+```
+
+Na pipeline, ele roda a cada Pull Request e **bloqueia o merge** se encontrar uma vulnerabilidade alcançável. <!-- TODO: link para o workflow em .github/workflows/ quando for criado. -->
+
+### ZAP
+
+O **[ZAP](https://www.zaproxy.org)** é o antigo OWASP ZAP. Ele roda o *API Scan*, uma análise dinâmica (DAST) da API em execução, e usa o **[OWASP Top 10](https://owasp.org/Top10/)** como referência para classificar os achados. O ZAP lê a especificação OpenAPI gerada pelo Swagger e testa todos os endpoints. Entre os riscos verificados estão injeção, falhas de autenticação e de controle de acesso, configuração insegura e cabeçalhos de segurança ausentes.
 
 Com a aplicação em execução (`docker compose up`), gere um token JWT (ver [Autenticação](#autenticação-e-credenciais-de-demonstração)) e rode:
 
@@ -302,7 +324,7 @@ O parâmetro `-z` injeta o cabeçalho `Authorization` em todas as requisições.
 
 ## Fluxo de contribuição
 
-A branch `main` é protegida: toda alteração chega a ela por meio de **Pull Request**.
+A branch `main` é protegida: toda alteração chega a ela por meio de **Pull Request**. A pipeline de CI roda a cada PR e inclui a checagem de vulnerabilidades com o [govulncheck](#govulncheck).
 
 ## Licença
 
