@@ -317,7 +317,7 @@ O parâmetro `-z` injeta o cabeçalho `Authorization` em todas as requisições.
 
 | Nome | RM | Discord |
 | --- | --- | --- |
-| Daniela Monteiro de Faria | RM379543 | `lanary` |
+| Daniela Monteiro | RM379543 | `lanary` |
 | Matheus Caetano da Silva | RM379249 | `matheuscaet` |
 | Nicholas Almeida Albuquerque | RM379614 | `guaxinic` |
 | Rafael Bernardo Rocha | RM379404 | `helks57` |
