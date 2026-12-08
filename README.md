@@ -44,7 +44,7 @@ O objetivo do MecaniFlow é entregar o **MVP do back-end** de um sistema que org
 
 O MecaniFlow é um **monólito em camadas** que expõe **APIs RESTful** para dois públicos:
 
-- **Administrativo (atendente / mecânico / administrador)** — APIs protegidas por **JWT** para cadastrar clientes, veículos, serviços, peças e insumos, abrir e conduzir ordens de serviço e controlar o estoque. A remoção de clientes e veículos é exclusiva do administrador.
+- **Administrativo (atendente / mecânico)** — APIs protegidas por **JWT** para cadastrar clientes, veículos, serviços, peças e insumos, abrir e conduzir ordens de serviço e controlar o estoque.
 - **Cliente** — API de consulta para acompanhar o andamento da sua ordem de serviço e aprovar ou rejeitar o orçamento.
 
 O coração do domínio é a **Ordem de Serviço (OS)**: ela reúne cliente, veículo, serviços, peças e insumos, gera o orçamento automaticamente e percorre um ciclo de vida com regras de transição de status.
@@ -71,15 +71,15 @@ stateDiagram-v2
     [*] --> Received
     Received --> InDiagnosis: start diagnosis
     InDiagnosis --> AwaitingApproval: quote generated
-    AwaitingApproval --> InExecution: quote approved
-    AwaitingApproval --> Finished: quote rejected
-    InExecution --> Finished: services finished
-    Finished --> Delivered: vehicle picked up
+    AwaitingApproval --> InProgress: quote approved
+    AwaitingApproval --> Completed: quote rejected
+    InProgress --> Completed: services finished
+    Completed --> Delivered: vehicle picked up
     Delivered --> [*]
 
     InDiagnosis: In diagnosis
     AwaitingApproval: Awaiting approval
-    InExecution: In execution
+    InProgress: In progress
 ```
 
 Quando o orçamento é **recusado**, nenhum serviço é executado e a OS vai direto para **Finalizada**. Depois disso, ela segue para **Entregue** quando o veículo é retirado.
@@ -94,20 +94,6 @@ O cliente pode consultar o progresso da sua OS via API.
 - CRUD de peças e insumos, com **controle de estoque** (baixa automática das peças utilizadas na OS);
 - Listagem e detalhamento de ordens de serviço;
 - Monitoramento do **tempo médio de execução** dos serviços.
-
-### Remoção de clientes e veículos (LGPD)
-
-Um **administrador** pode remover clientes e veículos do sistema, por exemplo quando o titular pede a exclusão dos seus dados com base na LGPD. As ordens de serviço ligadas a eles **não são apagadas**: elas continuam valendo para o histórico, o estoque e o tempo médio de execução. Por isso a remoção é uma **anonimização** e não um `DELETE` físico:
-
-- **Dados pessoais apagados.** Do cliente saem nome, CPF/CNPJ e contatos. Do veículo sai a placa. Marca, modelo e ano ficam, porque sozinhos não identificam ninguém e ainda servem para as métricas.
-- **Vínculo mantido.** O registro continua existindo como "removido". As OS seguem apontando para ele, sem quebrar a integridade referencial.
-- **Rastro da remoção.** O sistema guarda **quando** e **qual administrador** fez a remoção, para auditoria.
-- **Exibição clara.** Quando uma OS aponta para um cliente ou veículo removido, a API diz isso explicitamente, por exemplo: *"Cliente removido do sistema por um administrador em 07/12/2026"*.
-- **Fora de uso.** Um cliente ou veículo removido não aparece em listagens nem em buscas e não pode ser usado em novas OS.
-- **Cascata.** Remover um cliente também remove os veículos dele.
-- **Bloqueio com OS em andamento.** Não dá para remover um cliente ou veículo que tenha OS ainda não **Entregue**.
-
-A remoção não pode ser desfeita, porque os dados pessoais são apagados de fato. Os termos e regras estão na [linguagem ubíqua](docs/ddd/ubiquitous-language.md).
 
 ### Segurança e qualidade
 
@@ -147,7 +133,6 @@ A remoção não pode ser desfeita, porque os dados pessoais são apagados de fa
 
 - **Domínio relacional.** Cliente → veículos → ordens de serviço → itens de serviço, peças e insumos. Essas relações e a integridade entre elas são garantidas com chaves estrangeiras e constraints.
 - **Transações ACID.** Os fluxos principais alteram vários registros ao mesmo tempo, como a aprovação do orçamento com a baixa de estoque ou a mudança de status da OS. Tudo precisa ser confirmado ou desfeito em conjunto.
-- **Remoção com histórico preservado.** Chaves estrangeiras garantem que nenhuma OS fique apontando para um registro inexistente. A remoção de cliente ou veículo (LGPD) vira uma anonimização dentro de uma transação, e índices parciais (`WHERE removed_at IS NULL`) mantêm as buscas e as regras de unicidade só nos registros ativos.
 - **Consistência do estoque.** Bloqueio de linha (`SELECT ... FOR UPDATE`) e constraints (`CHECK (quantidade >= 0)`) evitam saldo negativo quando há OS concorrentes.
 - **Consultas analíticas.** O tempo médio de execução dos serviços sai direto em SQL, com funções de agregação e de data/hora (`AVG`, `interval`).
 - **Maturidade e ecossistema.** É open source, tem drivers maduros para Go e roda facilmente via Docker, o que deixa a execução local simples.
