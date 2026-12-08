@@ -244,12 +244,12 @@ mecaniflow/
 | --- | --- | --- |
 | Event Storming | [Miro](https://miro.com) | [Board do Event Storming](https://miro.com/app/board/uXjVELoY0l4=/?share_link_id=642214465417) · exportado em [`docs/ddd/`](docs/ddd/) |
 | Domain Storytelling | [Egon.io](https://egon.io) | [`docs/domain-storytelling/`](docs/domain-storytelling/) |
-| Linguagem ubíqua e glossário | Markdown | [`docs/ddd/`](docs/ddd/) |
+| Linguagem ubíqua e glossário | Markdown | [`docs/ddd/ubiquitous-language.md`](docs/ddd/ubiquitous-language.md) |
 
 - **Event Storming (Miro)**, exportado para [`docs/ddd/`](docs/ddd/):
   - `event-storming.pdf` cobre a criação da OS, o acompanhamento da OS e a gestão de peças e insumos;
   - `diagramas.pdf` reúne os diagramas da disciplina de DDD (agregados, entidades, objetos de valor, bounded contexts);
-  - `ubiquitous-language.md` traz a linguagem ubíqua e o glossário.
+  - [`ubiquitous-language.md`](docs/ddd/ubiquitous-language.md) traz a linguagem ubíqua e o glossário.
 - **Domain Storytelling (Egon.io)**: os arquivos `.egn` em [`docs/domain-storytelling/`](docs/domain-storytelling/) podem ser abertos em [egon.io](https://egon.io) (*Import*):
 
   | Story | Descrição |
