@@ -1,0 +1,33 @@
+services:
+  mecaniflow-srv:
+    build: .
+    container_name: mecaniflow
+    hostname: mecaniflow
+    environment:
+      - LOG_LEVEL=DEBUG
+      - DB_CONN_URL="postgres://${PG_USER}:${PG_PWD}@db:5432/${mecaniflow}?sslmode=disable"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:latest
+    container_name: mecaniflow-db
+    environment:
+      POSTGRES_DB: mecaniflow
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PWD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
