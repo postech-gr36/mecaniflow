@@ -107,6 +107,18 @@ O cliente pode consultar o progresso da sua OS via API.
 - **Back-end monolítico**, organizado em **camadas**, com o domínio isolado de detalhes de infraestrutura.
 - Modelagem guiada por **DDD**: agregados, entidades, objetos de valor e linguagem ubíqua definidos a partir das sessões de Event Storming e Domain Storytelling (ver [Documentação DDD](#documentação-ddd)).
 
+### C4 Model
+
+A arquitetura está descrita no [C4 Model](https://c4model.com) até o nível 3. Os diagramas foram feitos no [Excalidraw](https://excalidraw.com) e ficam em [`docs/c4/`](docs/c4/):
+
+| Nível | Diagrama | O que mostra |
+| --- | --- | --- |
+| 1 — Contexto | [`c4-level-1-system-context.excalidraw`](docs/c4/c4-level-1-system-context.excalidraw) | Quem usa o MecaniFlow (cliente, atendente, mecânico, administrador) e para quê |
+| 2 — Containers | [`c4-level-2-containers.excalidraw`](docs/c4/c4-level-2-containers.excalidraw) | API em Go (monólito) e banco PostgreSQL |
+| 3 — Componentes | [`c4-level-3-components.excalidraw`](docs/c4/c4-level-3-components.excalidraw) | Camadas da API (HTTP, aplicação, domínio, infraestrutura) e seus componentes |
+
+Para abrir, arraste o arquivo para [excalidraw.com](https://excalidraw.com) ou use a extensão do Excalidraw no VS Code.
+
 (INCLUIR DETALHES QUANDO AVANÇAR AS DEFINICÕES)
 
 <!-- TODO: confirmar nomes das camadas e responsabilidades conforme a implementação. -->
@@ -124,6 +136,7 @@ O cliente pode consultar o progresso da sua OS via API.
 | Análise de vulnerabilidades | [ZAP](https://www.zaproxy.org) (antigo OWASP ZAP), com base no [OWASP Top 10](https://owasp.org/Top10/), e [govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck) na pipeline |
 | Domain Storytelling | [Egon.io](https://egon.io) |
 | Event Storming | [Miro](https://miro.com) |
+| Diagramas de arquitetura (C4) | [Excalidraw](https://excalidraw.com) |
 
 ## Banco de dados: decisão e justificativa
 
@@ -229,6 +242,7 @@ curl -X POST http://localhost:8080/TODO/login \
 ```
 mecaniflow/
 ├── docs/
+│   ├── c4/                    # Diagramas C4 (níveis 1 a 3) no Excalidraw
 │   ├── ddd/                   # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
 │   ├── domain-storytelling/   # Domain Stories do Egon.io (.egn)
 │   └── security/              # Relatório de vulnerabilidades do ZAP
