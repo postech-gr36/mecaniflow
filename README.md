@@ -166,7 +166,7 @@ O cliente pode consultar o progresso da sua OS via API.
    docker compose up --build
    ```
 
-4. A API ficará disponível em `http://localhost:TODO`.
+4. A API ficará disponível em `http://localhost:8080`.
 
 Para encerrar o ambiente:
 
@@ -197,7 +197,7 @@ go tool cover -html=coverage.out   # relatório no navegador
 Com a aplicação em execução, a documentação interativa estará disponível em:
 
 ```
-http://localhost:TODO/swagger/index.html
+http://localhost:8080/swagger/index.html
 ```
 
 <!-- TODO: confirmar URL e, se houver, informar o caminho do arquivo OpenAPI versionado no repositório. -->
@@ -213,7 +213,7 @@ Authorization: Bearer <token>
 Procedimento para obter o token:
 
 ```bash
-curl -X POST http://localhost:TODO/TODO/login \
+curl -X POST http://localhost:8080/TODO/login \
   -H "Content-Type: application/json" \
   -d '{"username": "TODO", "password": "TODO"}'
 ```
@@ -294,7 +294,7 @@ export TOKEN=<token JWT>
 
 docker run --rm -v "$(pwd)/docs/security:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
   zap-api-scan.py \
-    -t http://host.docker.internal:TODO/swagger/doc.json \
+    -t http://host.docker.internal:8080/swagger/doc.json \
     -f openapi \
     -r zap-report.html \
     -z "-config replacer.full_list(0).description=auth \
