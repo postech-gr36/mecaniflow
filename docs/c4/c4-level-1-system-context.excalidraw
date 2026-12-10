@@ -1,7 +1,7 @@
 {
   "type": "excalidraw",
   "version": 2,
-  "source": "https://excalidraw.com",
+  "source": "https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor",
   "elements": [
     {
       "id": "text-1",
@@ -9,7 +9,7 @@
       "x": 0,
       "y": -220,
       "width": 891.0000000000001,
-      "height": 45.0,
+      "height": 45,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -22,11 +22,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1411758003,
-      "version": 1,
-      "versionNonce": 250696211,
+      "version": 2,
+      "versionNonce": 1152172626,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "MecaniFlow — Contexto do Sistema (C4 Nível 1)",
@@ -37,15 +37,16 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "a0"
     },
     {
       "id": "text-2",
       "type": "text",
       "x": 0,
       "y": -165,
-      "width": 561.0,
-      "height": 25.0,
+      "width": 561,
+      "height": 25,
       "angle": 0,
       "strokeColor": "#6b6b6b",
       "backgroundColor": "transparent",
@@ -58,11 +59,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 89548273,
-      "version": 1,
-      "versionNonce": 1221827554,
+      "version": 2,
+      "versionNonce": 993313742,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Quem usa o sistema de gestão da oficina e para quê.",
@@ -73,12 +74,13 @@
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "a1"
     },
     {
       "id": "ellipse-4",
       "type": "ellipse",
-      "x": 90.0,
+      "x": 90,
       "y": -85,
       "width": 80,
       "height": 80,
@@ -96,13 +98,14 @@
       "frameId": null,
       "roundness": null,
       "seed": 337560257,
-      "version": 1,
-      "versionNonce": 1729895,
+      "version": 2,
+      "versionNonce": 1380231186,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a2"
     },
     {
       "id": "rectangle-5",
@@ -127,8 +130,8 @@
         "type": 3
       },
       "seed": 757870748,
-      "version": 1,
-      "versionNonce": 1063617063,
+      "version": 2,
+      "versionNonce": 1606883854,
       "isDeleted": false,
       "boundElements": [
         {
@@ -140,9 +143,10 @@
           "id": "arrow-21"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a3"
     },
     {
       "id": "text-6",
@@ -150,7 +154,7 @@
       "x": 10,
       "y": 7.5,
       "width": 240,
-      "height": 135.0,
+      "height": 135,
       "angle": 0,
       "strokeColor": "#ffffff",
       "backgroundColor": "transparent",
@@ -165,11 +169,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1157127127,
-      "version": 1,
-      "versionNonce": 1857098589,
+      "version": 2,
+      "versionNonce": 928634322,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Cliente\n[Pessoa]\n\nDono do veículo.\nAcompanha a OS e\nresponde ao orçamento.",
@@ -180,12 +184,13 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-5",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "a4"
     },
     {
       "id": "ellipse-8",
       "type": "ellipse",
-      "x": 490.0,
+      "x": 490,
       "y": -85,
       "width": 80,
       "height": 80,
@@ -203,13 +208,14 @@
       "frameId": null,
       "roundness": null,
       "seed": 1565574648,
-      "version": 1,
-      "versionNonce": 1151425930,
+      "version": 2,
+      "versionNonce": 1681172558,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a5"
     },
     {
       "id": "rectangle-9",
@@ -234,8 +240,8 @@
         "type": 3
       },
       "seed": 333929496,
-      "version": 1,
-      "versionNonce": 1751701790,
+      "version": 2,
+      "versionNonce": 620972946,
       "isDeleted": false,
       "boundElements": [
         {
@@ -247,9 +253,10 @@
           "id": "arrow-23"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a6"
     },
     {
       "id": "text-10",
@@ -272,11 +279,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 2104574816,
-      "version": 1,
-      "versionNonce": 1674859879,
+      "version": 2,
+      "versionNonce": 408317582,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Atendente\n[Pessoa]\n\nRecebe o cliente e\nabre as OS.",
@@ -287,12 +294,13 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-9",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "a7"
     },
     {
       "id": "ellipse-12",
       "type": "ellipse",
-      "x": 890.0,
+      "x": 890,
       "y": -85,
       "width": 80,
       "height": 80,
@@ -310,13 +318,14 @@
       "frameId": null,
       "roundness": null,
       "seed": 1484116501,
-      "version": 1,
-      "versionNonce": 1699247584,
+      "version": 2,
+      "versionNonce": 293079378,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a8"
     },
     {
       "id": "rectangle-13",
@@ -341,8 +350,8 @@
         "type": 3
       },
       "seed": 1045010540,
-      "version": 1,
-      "versionNonce": 1683931416,
+      "version": 2,
+      "versionNonce": 1759866062,
       "isDeleted": false,
       "boundElements": [
         {
@@ -354,9 +363,10 @@
           "id": "arrow-25"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "a9"
     },
     {
       "id": "text-14",
@@ -379,11 +389,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 720091155,
-      "version": 1,
-      "versionNonce": 530245003,
+      "version": 2,
+      "versionNonce": 336531218,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Mecânico\n[Pessoa]\n\nFaz o diagnóstico e\nexecuta os serviços.",
@@ -394,12 +404,13 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-13",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aA"
     },
     {
       "id": "ellipse-16",
       "type": "ellipse",
-      "x": 1290.0,
+      "x": 1290,
       "y": -85,
       "width": 80,
       "height": 80,
@@ -417,13 +428,14 @@
       "frameId": null,
       "roundness": null,
       "seed": 2136264184,
-      "version": 1,
-      "versionNonce": 874212260,
+      "version": 2,
+      "versionNonce": 1132110606,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "aB"
     },
     {
       "id": "rectangle-17",
@@ -448,8 +460,8 @@
         "type": 3
       },
       "seed": 1264078470,
-      "version": 1,
-      "versionNonce": 792270284,
+      "version": 2,
+      "versionNonce": 1094671570,
       "isDeleted": false,
       "boundElements": [
         {
@@ -461,9 +473,10 @@
           "id": "arrow-27"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "aC"
     },
     {
       "id": "text-18",
@@ -486,11 +499,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 2111924031,
-      "version": 1,
-      "versionNonce": 1393853090,
+      "version": 2,
+      "versionNonce": 2056196430,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Administrador\n[Pessoa]\n\nGerencia os dados\nda oficina.",
@@ -501,7 +514,8 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-17",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aD"
     },
     {
       "id": "rectangle-19",
@@ -524,8 +538,8 @@
         "type": 3
       },
       "seed": 723675520,
-      "version": 1,
-      "versionNonce": 13581600,
+      "version": 2,
+      "versionNonce": 111145618,
       "isDeleted": false,
       "boundElements": [
         {
@@ -549,17 +563,18 @@
           "id": "arrow-27"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "aE"
     },
     {
       "id": "text-20",
       "type": "text",
       "x": 410,
-      "y": 585.0,
+      "y": 585,
       "width": 640,
-      "height": 150.0,
+      "height": 150,
       "angle": 0,
       "strokeColor": "#ffffff",
       "backgroundColor": "transparent",
@@ -572,11 +587,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1655571314,
-      "version": 1,
-      "versionNonce": 2124249549,
+      "version": 2,
+      "versionNonce": 695973774,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "MecaniFlow\n[Sistema de Software]\n\nGerencia ordens de serviço, orçamentos, clientes,\nveículos, catálogo de serviços, peças, insumos\ne estoque de uma oficina mecânica de médio porte.",
@@ -587,12 +602,13 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-19",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aF"
     },
     {
       "id": "arrow-21",
       "type": "arrow",
-      "x": 130.0,
+      "x": 130,
       "y": 150,
       "width": 362.4,
       "height": 410,
@@ -610,8 +626,8 @@
         "type": 2
       },
       "seed": 595371012,
-      "version": 1,
-      "versionNonce": 934621395,
+      "version": 2,
+      "versionNonce": 115855442,
       "isDeleted": false,
       "boundElements": [
         {
@@ -619,12 +635,12 @@
           "id": "text-22"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "points": [
         [
-          0.0,
+          0,
           0
         ],
         [
@@ -645,15 +661,16 @@
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
-      "elbowed": false
+      "elbowed": false,
+      "index": "aG"
     },
     {
       "id": "text-22",
       "type": "text",
       "x": 214.39999999999998,
-      "y": 325.0,
+      "y": 325,
       "width": 193.60000000000002,
-      "height": 60.0,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -666,11 +683,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1793744882,
-      "version": 1,
-      "versionNonce": 1597233738,
+      "version": 2,
+      "versionNonce": 410621390,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Acompanha a OS, aprova\nou recusa o orçamento\n[HTTPS/JSON]",
@@ -681,12 +698,13 @@
       "verticalAlign": "middle",
       "containerId": "arrow-21",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aH"
     },
     {
       "id": "arrow-23",
       "type": "arrow",
-      "x": 530.0,
+      "x": 530,
       "y": 150,
       "width": 120.79999999999995,
       "height": 410,
@@ -704,8 +722,8 @@
         "type": 2
       },
       "seed": 894047487,
-      "version": 1,
-      "versionNonce": 2124255945,
+      "version": 2,
+      "versionNonce": 1978529298,
       "isDeleted": false,
       "boundElements": [
         {
@@ -713,12 +731,12 @@
           "id": "text-24"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "points": [
         [
-          0.0,
+          0,
           0
         ],
         [
@@ -739,15 +757,16 @@
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
-      "elbowed": false
+      "elbowed": false,
+      "index": "aI"
     },
     {
       "id": "text-24",
       "type": "text",
       "x": 471.59999999999997,
-      "y": 325.0,
+      "y": 325,
       "width": 237.60000000000002,
-      "height": 60.0,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -760,11 +779,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1100315029,
-      "version": 1,
-      "versionNonce": 156899574,
+      "version": 2,
+      "versionNonce": 547466254,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Cadastra clientes, veículos\ne ordens de serviço\n[HTTPS/JSON, JWT]",
@@ -775,12 +794,13 @@
       "verticalAlign": "middle",
       "containerId": "arrow-23",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aJ"
     },
     {
       "id": "arrow-25",
       "type": "arrow",
-      "x": 930.0,
+      "x": 930,
       "y": 150,
       "width": 120.79999999999995,
       "height": 410,
@@ -798,8 +818,8 @@
         "type": 2
       },
       "seed": 1014009338,
-      "version": 1,
-      "versionNonce": 1985734108,
+      "version": 2,
+      "versionNonce": 1957258194,
       "isDeleted": false,
       "boundElements": [
         {
@@ -807,12 +827,12 @@
           "id": "text-26"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "points": [
         [
-          0.0,
+          0,
           0
         ],
         [
@@ -833,15 +853,16 @@
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
-      "elbowed": false
+      "elbowed": false,
+      "index": "aK"
     },
     {
       "id": "text-26",
       "type": "text",
       "x": 750.8,
-      "y": 325.0,
+      "y": 325,
       "width": 237.60000000000002,
-      "height": 60.0,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -854,11 +875,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1271148014,
-      "version": 1,
-      "versionNonce": 1944239386,
+      "version": 2,
+      "versionNonce": 267188814,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Registra diagnóstico, peças\nusadas e mudanças de status\n[HTTPS/JSON, JWT]",
@@ -869,12 +890,13 @@
       "verticalAlign": "middle",
       "containerId": "arrow-25",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aL"
     },
     {
       "id": "arrow-27",
       "type": "arrow",
-      "x": 1330.0,
+      "x": 1330,
       "y": 150,
       "width": 362.4,
       "height": 410,
@@ -892,8 +914,8 @@
         "type": 2
       },
       "seed": 362997099,
-      "version": 1,
-      "versionNonce": 1008586766,
+      "version": 2,
+      "versionNonce": 1831934354,
       "isDeleted": false,
       "boundElements": [
         {
@@ -901,12 +923,12 @@
           "id": "text-28"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "points": [
         [
-          0.0,
+          0,
           0
         ],
         [
@@ -927,15 +949,16 @@
       },
       "startArrowhead": null,
       "endArrowhead": "arrow",
-      "elbowed": false
+      "elbowed": false,
+      "index": "aM"
     },
     {
       "id": "text-28",
       "type": "text",
       "x": 1012.4,
-      "y": 325.0,
+      "y": 325,
       "width": 272.8,
-      "height": 60.0,
+      "height": 60,
       "angle": 0,
       "strokeColor": "#1e1e1e",
       "backgroundColor": "transparent",
@@ -948,11 +971,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1296391716,
-      "version": 1,
-      "versionNonce": 872819891,
+      "version": 2,
+      "versionNonce": 221544590,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Gerencia catálogo e estoque,\nremove dados de cliente/veículo\n(LGPD) [HTTPS/JSON, JWT]",
@@ -963,15 +986,16 @@
       "verticalAlign": "middle",
       "containerId": "arrow-27",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aN"
     },
     {
       "id": "text-29",
       "type": "text",
       "x": 1700,
       "y": 0,
-      "width": 66.0,
-      "height": 25.0,
+      "width": 77.57992553710938,
+      "height": 25,
       "angle": 0,
       "strokeColor": "#6b6b6b",
       "backgroundColor": "transparent",
@@ -984,22 +1008,23 @@
       "frameId": null,
       "roundness": null,
       "seed": 719566220,
-      "version": 1,
-      "versionNonce": 762318558,
+      "version": 4,
+      "versionNonce": 1594552786,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898863444,
       "link": null,
       "locked": false,
-      "text": "Legend",
-      "originalText": "Legend",
+      "text": "Legenda",
+      "originalText": "Legenda",
       "fontSize": 20,
       "fontFamily": 5,
       "textAlign": "left",
       "verticalAlign": "top",
       "containerId": null,
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aO"
     },
     {
       "id": "rectangle-30",
@@ -1022,8 +1047,8 @@
         "type": 3
       },
       "seed": 273546418,
-      "version": 1,
-      "versionNonce": 1029180515,
+      "version": 2,
+      "versionNonce": 2083602126,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1031,17 +1056,18 @@
           "id": "text-31"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "aP"
     },
     {
       "id": "text-31",
       "type": "text",
       "x": 1710,
-      "y": 48.0,
+      "y": 48,
       "width": 200,
-      "height": 20.0,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
       "backgroundColor": "transparent",
@@ -1054,11 +1080,11 @@
       "frameId": null,
       "roundness": null,
       "seed": 1605602809,
-      "version": 1,
-      "versionNonce": 1863031301,
+      "version": 2,
+      "versionNonce": 161570066,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
       "locked": false,
       "text": "Pessoa",
@@ -1069,7 +1095,8 @@
       "verticalAlign": "middle",
       "containerId": "rectangle-30",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aQ"
     },
     {
       "id": "rectangle-32",
@@ -1092,8 +1119,8 @@
         "type": 3
       },
       "seed": 69626652,
-      "version": 1,
-      "versionNonce": 1634102093,
+      "version": 2,
+      "versionNonce": 1635529998,
       "isDeleted": false,
       "boundElements": [
         {
@@ -1101,17 +1128,18 @@
           "id": "text-33"
         }
       ],
-      "updated": 1765152000000,
+      "updated": 1796898858402,
       "link": null,
-      "locked": false
+      "locked": false,
+      "index": "aR"
     },
     {
       "id": "text-33",
       "type": "text",
-      "x": 1710,
-      "y": 104.0,
-      "width": 200,
-      "height": 20.0,
+      "x": 1774.4800262451172,
+      "y": 104,
+      "width": 71.03994750976562,
+      "height": 20,
       "angle": 0,
       "strokeColor": "#ffffff",
       "backgroundColor": "transparent",
@@ -1124,27 +1152,30 @@
       "frameId": null,
       "roundness": null,
       "seed": 1495090703,
-      "version": 1,
-      "versionNonce": 2099557003,
+      "version": 11,
+      "versionNonce": 230422802,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1765152000000,
+      "updated": 1796898875201,
       "link": null,
       "locked": false,
-      "text": "Sistema de software",
-      "originalText": "Sistema de software",
+      "text": "Software",
+      "originalText": "Software",
       "fontSize": 16,
       "fontFamily": 5,
       "textAlign": "center",
       "verticalAlign": "middle",
       "containerId": "rectangle-32",
       "autoResize": true,
-      "lineHeight": 1.25
+      "lineHeight": 1.25,
+      "index": "aS"
     }
   ],
   "appState": {
-    "viewBackgroundColor": "#ffffff",
-    "gridSize": null
+    "gridSize": 20,
+    "gridStep": 5,
+    "gridModeEnabled": false,
+    "viewBackgroundColor": "#ffffff"
   },
   "files": {}
 }
