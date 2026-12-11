@@ -239,21 +239,34 @@ curl -X POST http://localhost:8080/TODO/login \
 
 ## Estrutura de diretórios
 
-O código segue DDD: cada **bounded context** é um pacote em `internal/` e tem as mesmas quatro camadas do [C4 nível 3](#c4-model). O pacote `internal/example/` é um **modelo**, não faz parte do produto: para criar um contexto real (ex.: `customer`, `serviceorder`), copie a pasta e troque `Example` pelo agregado do contexto.
+O MecaniFlow é um **monólito modular com DDD**: um único binário e um único banco, com o código dividido por **bounded context** em `internal/`. Os contextos seguem a [linguagem ubíqua](docs/ddd/ubiquitous-language.md):
+
+| Contexto | Responsabilidade |
+| --- | --- |
+| `customer` | Cliente e Veículo, incluindo a remoção por LGPD |
+| `catalog` | Serviços oferecidos pela oficina |
+| `inventory` | Peças, insumos e controle de estoque |
+| `serviceorder` | Ordem de Serviço, orçamento, status e tempo médio de execução |
+| `identity` | Usuários da oficina e autenticação JWT |
+
+Todos os contextos têm as mesmas quatro camadas do [C4 nível 3](#c4-model). Na árvore abaixo, as camadas aparecem detalhadas só em `serviceorder`.
 
 ```
 mecaniflow/
 ├── cmd/
 │   └── api/                    # main: monta as dependências e sobe o servidor HTTP
 ├── internal/
-│   ├── example/                # bounded context modelo (copiar para criar um contexto real)
+│   ├── customer/               # Cliente e Veículo (inclui remoção LGPD)
+│   ├── catalog/                # Serviços
+│   ├── inventory/              # Peças, insumos e estoque
+│   ├── identity/               # usuários da oficina e JWT
+│   ├── serviceorder/           # OS, orçamento, status e tempo médio
 │   │   ├── domain/             # agregados, objetos de valor, regras, interfaces de repositório
-│   │   ├── application/        # casos de uso e limites de transação
+│   │   ├── application/        # casos de uso, limites de transação e interfaces para outros contextos
 │   │   ├── infrastructure/
-│   │   │   └── postgres/       # implementação dos repositórios
+│   │   │   ├── postgres/       # implementação dos repositórios
+│   │   │   └── inventory/      # adaptador que chama a application do contexto inventory
 │   │   └── api/                # handlers REST, DTOs e anotações Swagger
-│   ├── shared/
-│   │   └── domain/             # shared kernel (ex.: Dinheiro, erros de domínio)
 │   └── platform/               # infraestrutura transversal
 │       ├── config/             # configuração via variáveis de ambiente
 │       ├── database/           # pool do PostgreSQL e gerenciador de transações
@@ -279,7 +292,12 @@ Regras de dependência entre as camadas:
 - `domain` não importa nenhuma outra camada nem bibliotecas de infraestrutura.
 - `application` depende só de `domain`.
 - `infrastructure` e `api` dependem de `application` e de `domain`.
-- Um bounded context não importa o `domain` de outro. A comunicação entre contextos passa pela camada `application` (ex.: a OS pede a baixa de estoque para o contexto de estoque).
+- Um bounded context não importa o `domain` de outro. A comunicação entre contextos passa pela camada `application`:
+  1. o contexto que precisa de algo declara uma interface na própria `application` (ex.: `serviceorder` declara `StockService` para pedir a baixa de estoque);
+  2. um adaptador em `infrastructure/` do mesmo contexto implementa essa interface chamando a `application` do outro contexto (ex.: `serviceorder/infrastructure/inventory/`);
+  3. o `cmd/api` liga a interface ao adaptador na inicialização.
+
+  Assim, o `serviceorder` não conhece o modelo interno do `inventory`, só o contrato que ele mesmo definiu.
 - Os testes unitários ficam ao lado do código (`*_test.go`). Os testes de integração ficam em `test/integration/`.
 
 ## Documentação DDD
