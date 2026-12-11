@@ -239,18 +239,48 @@ curl -X POST http://localhost:8080/TODO/login \
 
 ## Estrutura de diretórios
 
+O código segue DDD: cada **bounded context** é um pacote em `internal/` e tem as mesmas quatro camadas do [C4 nível 3](#c4-model). O pacote `internal/example/` é um **modelo**, não faz parte do produto: para criar um contexto real (ex.: `customer`, `serviceorder`), copie a pasta e troque `Example` pelo agregado do contexto.
+
 ```
 mecaniflow/
+├── cmd/
+│   └── api/                    # main: monta as dependências e sobe o servidor HTTP
+├── internal/
+│   ├── example/                # bounded context modelo (copiar para criar um contexto real)
+│   │   ├── domain/             # agregados, objetos de valor, regras, interfaces de repositório
+│   │   ├── application/        # casos de uso e limites de transação
+│   │   ├── infrastructure/
+│   │   │   └── postgres/       # implementação dos repositórios
+│   │   └── api/                # handlers REST, DTOs e anotações Swagger
+│   ├── shared/
+│   │   └── domain/             # shared kernel (ex.: Dinheiro, erros de domínio)
+│   └── platform/               # infraestrutura transversal
+│       ├── config/             # configuração via variáveis de ambiente
+│       ├── database/           # pool do PostgreSQL e gerenciador de transações
+│       └── httpserver/         # router, middleware JWT, erros, Swagger UI
+├── migrations/                 # migrações SQL do banco
+├── test/
+│   └── integration/            # testes de integração dos fluxos principais
 ├── docs/
-│   ├── c4/                    # Diagramas C4 (níveis 1 a 3) no Excalidraw
-│   ├── ddd/                   # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
-│   ├── domain-storytelling/   # Domain Stories do Egon.io (.egn)
-│   └── security/              # Relatório de vulnerabilidades do ZAP
+│   ├── c4/                     # Diagramas C4 (níveis 1 a 3) no Excalidraw
+│   ├── ddd/                    # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
+│   ├── domain-storytelling/    # Domain Stories do Egon.io
+│   └── security/               # Relatório de vulnerabilidades do ZAP
+├── Dockerfile
+├── docker-compose.yaml
+├── makefile
+├── go.mod
 ├── LICENSE
 └── README.md
 ```
 
-<!-- TODO: atualizar com a estrutura do código (cmd/, internal/, camadas, Dockerfile, docker-compose.yml, ...). -->
+Regras de dependência entre as camadas:
+
+- `domain` não importa nenhuma outra camada nem bibliotecas de infraestrutura.
+- `application` depende só de `domain`.
+- `infrastructure` e `api` dependem de `application` e de `domain`.
+- Um bounded context não importa o `domain` de outro. A comunicação entre contextos passa pela camada `application` (ex.: a OS pede a baixa de estoque para o contexto de estoque).
+- Os testes unitários ficam ao lado do código (`*_test.go`). Os testes de integração ficam em `test/integration/`.
 
 ## Documentação DDD
 

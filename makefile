@@ -1,2 +1,2 @@
 run:
-	go run ./cmd/internal/main.go
+	go run ./cmd/api
