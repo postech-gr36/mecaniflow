@@ -1,19 +1,21 @@
 FROM golang:1.26-alpine AS builder
 WORKDIR /app
 
-COPY go.mod go.sum ./
+# go.sum is optional while the module has no dependencies.
+COPY go.mod go.sum* ./
 RUN go mod download
 
 COPY . .
 
-RUN GOOS=linux go build -a -o -race ./mecaniflow .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/mecaniflow ./cmd/api
 
-FROM alpine:latest
+FROM gcr.io/distroless/static-debian12:nonroot
+WORKDIR /app
 
-COPY --from=builder /app/mecaniflow ./
-
-RUN chmod +x ./mecaniflow
+COPY --from=builder /out/mecaniflow ./mecaniflow
 
 EXPOSE 8080
+
+USER nonroot:nonroot
 
 ENTRYPOINT ["./mecaniflow"]
