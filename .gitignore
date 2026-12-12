@@ -34,3 +34,5 @@ go.work.sum
 
 #macOS trash
 .DS_Store
+# Build output
+bin/

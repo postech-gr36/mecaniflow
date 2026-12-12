@@ -187,6 +187,18 @@ Para encerrar o ambiente:
 docker compose down
 ```
 
+### Makefile
+
+```bash
+make run        # roda a API localmente
+make db         # sobe só o PostgreSQL
+make up / down  # sobe / derruba tudo com Docker Compose
+make test       # testes
+make cover      # testes com cobertura
+make lint       # go fmt + go vet
+make vulncheck  # govulncheck
+```
+
 ## Testes
 
 Executar todos os testes:
