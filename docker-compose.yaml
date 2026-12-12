@@ -5,11 +5,9 @@ services:
     hostname: mecaniflow
     environment:
       - LOG_LEVEL=DEBUG
-      - DB_CONN_URL="postgres://${PG_USER}:${PG_PWD}@db:5432/${mecaniflow}?sslmode=disable"
+      - DB_CONN_URL=host=postgres port=5432 user=${PG_USER} password=${PG_PWD} dbname=mecaniflow sslmode=disable
     ports:
       - "8080:8080"
-    volumes:
-      - ./logs:/app/logs
     depends_on:
       postgres:
         condition: service_healthy
@@ -21,10 +19,12 @@ services:
       POSTGRES_DB: mecaniflow
       POSTGRES_USER: ${PG_USER}
       POSTGRES_PASSWORD: ${PG_PWD}
+    ports:
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
