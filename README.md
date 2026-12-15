@@ -187,6 +187,18 @@ Para encerrar o ambiente:
 docker compose down
 ```
 
+### Makefile
+
+```bash
+make run        # roda a API localmente
+make db         # sobe só o PostgreSQL
+make up / down  # sobe / derruba tudo com Docker Compose
+make test       # testes
+make cover      # testes com cobertura
+make lint       # go fmt + go vet
+make vulncheck  # govulncheck
+```
+
 ## Testes
 
 Executar todos os testes:
@@ -239,18 +251,66 @@ curl -X POST http://localhost:8080/TODO/login \
 
 ## Estrutura de diretórios
 
+O MecaniFlow é um **monólito modular com DDD**: um único binário e um único banco, com o código dividido por **bounded context** em `internal/`. Os contextos seguem a [linguagem ubíqua](docs/ddd/ubiquitous-language.md):
+
+| Contexto | Responsabilidade |
+| --- | --- |
+| `customer` | Cliente e Veículo, incluindo a remoção por LGPD |
+| `catalog` | Serviços oferecidos pela oficina |
+| `inventory` | Peças, insumos e controle de estoque |
+| `serviceorder` | Ordem de Serviço, orçamento, status e tempo médio de execução |
+| `identity` | Usuários da oficina e autenticação JWT |
+
+Todos os contextos têm as mesmas quatro camadas do [C4 nível 3](#c4-model). Na árvore abaixo, as camadas aparecem detalhadas só em `serviceorder`.
+
 ```
 mecaniflow/
+├── cmd/
+│   └── api/                    # main: monta as dependências e sobe o servidor HTTP
+├── internal/
+│   ├── customer/               # Cliente e Veículo (inclui remoção LGPD)
+│   ├── catalog/                # Serviços
+│   ├── inventory/              # Peças, insumos e estoque
+│   ├── identity/               # usuários da oficina e JWT
+│   ├── serviceorder/           # OS, orçamento, status e tempo médio
+│   │   ├── domain/             # agregados, objetos de valor, regras, interfaces de repositório
+│   │   ├── application/        # casos de uso, limites de transação e interfaces para outros contextos
+│   │   ├── infrastructure/
+│   │   │   ├── postgres/       # implementação dos repositórios
+│   │   │   └── inventory/      # adaptador que chama a application do contexto inventory
+│   │   └── api/                # handlers REST, DTOs e anotações Swagger
+│   └── platform/               # infraestrutura transversal
+│       ├── config/             # configuração via variáveis de ambiente
+│       ├── database/           # pool do PostgreSQL e gerenciador de transações
+│       └── httpserver/         # router, middleware JWT, erros, Swagger UI
+├── migrations/                 # migrações SQL do banco
+├── test/
+│   └── integration/            # testes de integração dos fluxos principais
 ├── docs/
-│   ├── c4/                    # Diagramas C4 (níveis 1 a 3) no Excalidraw
-│   ├── ddd/                   # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
-│   ├── domain-storytelling/   # Domain Stories do Egon.io (.egn)
-│   └── security/              # Relatório de vulnerabilidades do ZAP
+│   ├── c4/                     # Diagramas C4 (níveis 1 a 3) no Excalidraw
+│   ├── ddd/                    # Documentação DDD (Event Storming exportado do Miro, diagramas, linguagem ubíqua)
+│   ├── domain-storytelling/    # Domain Stories do Egon.io
+│   └── security/               # Relatório de vulnerabilidades do ZAP
+├── Dockerfile
+├── docker-compose.yaml
+├── makefile
+├── go.mod
 ├── LICENSE
 └── README.md
 ```
 
-<!-- TODO: atualizar com a estrutura do código (cmd/, internal/, camadas, Dockerfile, docker-compose.yml, ...). -->
+Regras de dependência entre as camadas:
+
+- `domain` não importa nenhuma outra camada nem bibliotecas de infraestrutura.
+- `application` depende só de `domain`.
+- `infrastructure` e `api` dependem de `application` e de `domain`.
+- Um bounded context não importa o `domain` de outro. A comunicação entre contextos passa pela camada `application`:
+  1. o contexto que precisa de algo declara uma interface na própria `application` (ex.: `serviceorder` declara `StockService` para pedir a baixa de estoque);
+  2. um adaptador em `infrastructure/` do mesmo contexto implementa essa interface chamando a `application` do outro contexto (ex.: `serviceorder/infrastructure/inventory/`);
+  3. o `cmd/api` liga a interface ao adaptador na inicialização.
+
+  Assim, o `serviceorder` não conhece o modelo interno do `inventory`, só o contrato que ele mesmo definiu.
+- Os testes unitários ficam ao lado do código (`*_test.go`). Os testes de integração ficam em `test/integration/`.
 
 ## Documentação DDD
 
