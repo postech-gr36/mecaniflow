@@ -29,29 +29,24 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
 
+      - name: Build
+        run: make build
+
       - name: Start services
         env:
           POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
-        run: docker compose up -d --build
+        run: make up
 
-      - name: Verify formatting
-        run: |
-          if [ -n "$(gofmt -l .)" ]; then
-            echo "Found unformatted Go files:"
-            gofmt -l .
-            exit 1
-          fi
+      - name: Lint
+        run: make lint
 
-      - name: Vet
-        run: go vet ./...
+      - name: Test & Coverage
+        run: make test
 
-      - name: Test
-        run: go test -v ./...
-
-      - name: Build
-        run: go build ./...
+      - name: Vulncheck
+        run: make vulncheck
 
       - name: Install golangci-lint
         uses: golangci/golangci-lint-action@v9
