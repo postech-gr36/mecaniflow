@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "20-criar-pipeline-básica" ]
   pull_request:
     branches: [ "main" ]
 
