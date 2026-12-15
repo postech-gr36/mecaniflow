@@ -5,7 +5,7 @@ services:
     hostname: mecaniflow
     environment:
       - LOG_LEVEL=DEBUG
-      - DB_CONN_URL=host=postgres port=5432 user=${PG_USER} password=${PG_PWD} dbname=mecaniflow sslmode=disable
+      - DB_CONN_URL=host=postgres port=5432 user=${POSTGRES_USER} password=${POSTGRES_PASSWORD} dbname=mecaniflow sslmode=disable
     ports:
       - "8080:8080"
     depends_on:
@@ -16,9 +16,9 @@ services:
     image: postgres:18-alpine
     container_name: mecaniflow-db
     environment:
-      POSTGRES_DB: mecaniflow
-      POSTGRES_USER: ${PG_USER}
-      POSTGRES_PASSWORD: ${PG_PWD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5432:5432"
     volumes:
