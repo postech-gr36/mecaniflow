@@ -1,3 +1,37 @@
 // Package database opens the PostgreSQL connection pool and provides the transaction
 // manager (unit of work) used by the application layer.
 package database
+
+import (
+	"log"
+
+	"github.com/postech-gr36/mecaniflow/internal/platform/config"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
+
+func Connect() {
+	conStr := "postgres://" + config.DBUser + ":" + config.DBPwd + "@" + config.DBHost + ":" + config.DBPort + "/" + config.DBName + "?sslmode=" + config.DBSSLMode
+
+	log.Println("Connecting to database...")
+
+	db, err := gorm.Open(postgres.Open(conStr), &gorm.Config{})
+	if err != nil {
+		log.Panic("Failed to connect to database")
+		panic(err)
+	}
+
+	sqlDB, err := db.DB()
+	if err != nil {
+		log.Panic("Failed to get database connection")
+		panic(err)
+	}
+
+	err = sqlDB.Ping()
+	if err != nil {
+		log.Panic("Failed to ping database")
+		panic(err)
+	}
+
+	log.Println("Connected to database")
+}
