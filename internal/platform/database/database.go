@@ -34,8 +34,8 @@ func Connect() {
 	}
 
 	// Connection pool settings
-	sqlDB.SetMaxIdleConns(2)
-	sqlDB.SetMaxOpenConns(10)
+	sqlDB.SetMaxIdleConns(config.DBMaxIdleConns)
+	sqlDB.SetMaxOpenConns(config.DBMaxOpenConns)
 
 	log.Println("Connected to database")
 }
