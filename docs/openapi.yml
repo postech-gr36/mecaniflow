@@ -318,8 +318,8 @@ paths:
       tags: [Services]
       operationId: SE3
       responses:
-        '200':
-          description: Response for status 200
+        '201':
+          description: Response for status 201
       requestBody:
         content:
           application/json:
@@ -432,6 +432,12 @@ paths:
     post:
       tags: [Service Orders]
       operationId: SO4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostOS'
+
       responses:
         '201':
           description: Response for status 201
@@ -637,7 +643,7 @@ components:
     InputPostVehicle:
       type: object
       properties:
-        ' brand':
+        brand:
           type: string
         model:
           type: string
