@@ -1,7 +1,24 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/postech-gr36/mecaniflow/internal/platform/config"
+	"github.com/postech-gr36/mecaniflow/internal/platform/database"
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+	cfg, err := config.Load()
+	if err != nil {
+		panic(err)
+	}
+	db, err := database.Connect(cfg.DB)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Database connection established:", db != nil)
+
+	fmt.Println("Application:", cfg.AppName)
+	fmt.Println("Running on:", cfg.Port)
+
 }
