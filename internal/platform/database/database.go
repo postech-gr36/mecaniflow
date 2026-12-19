@@ -33,5 +33,9 @@ func Connect() {
 		panic(err)
 	}
 
+	// Connection pool settings
+	sqlDB.SetMaxIdleConns(2)
+	sqlDB.SetMaxOpenConns(10)
+
 	log.Println("Connected to database")
 }
