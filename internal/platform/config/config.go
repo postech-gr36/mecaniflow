@@ -41,7 +41,6 @@ func Load() (Config, error) {
 			SSLMode:      str("DB_SSL_MODE", "disable"),
 			MaxIdleConns: integer("DB_MAX_IDLE_CONNS", 2),
 			MaxOpenConns: integer("DB_MAX_OPEN_CONNS", 10),
-			ShowStats:    boolean("DB_SHOW_STATS", false),
 		},
 	}
 	return cfg, nil
@@ -63,20 +62,6 @@ func integer(key string, defaultValue int) int {
 	convValue, err := strconv.Atoi(value)
 	if err != nil {
 		log.Printf("Error converting %s to int: %v", key, err)
-		return defaultValue
-	}
-
-	return convValue
-}
-
-func boolean(key string, defaultValue bool) bool {
-	value := os.Getenv(key)
-	if value == "" {
-		return defaultValue
-	}
-	convValue, err := strconv.ParseBool(value)
-	if err != nil {
-		log.Printf("Error converting %s to bool: %v", key, err)
 		return defaultValue
 	}
 

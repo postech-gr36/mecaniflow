@@ -37,21 +37,5 @@ func Connect(c config.DBConfig) {
 	sqlDB.SetMaxIdleConns(c.MaxIdleConns)
 	sqlDB.SetMaxOpenConns(c.MaxOpenConns)
 
-	// optional stats from pool setup by env var
-
-	if c.ShowStats {
-		stats := sqlDB.Stats()
-		log.Printf("Database connection pool stats:\n MaxOpenConnections=%d,\n OpenConnections=%d,\n InUse=%d,\n Idle=%d,\n WaitCount=%d,\n WaitDuration=%s,\n MaxIdleClosed=%d,\n MaxLifetimeClosed=%d",
-			stats.MaxOpenConnections,
-			stats.OpenConnections,
-			stats.InUse,
-			stats.Idle,
-			stats.WaitCount,
-			stats.WaitDuration,
-			stats.MaxIdleClosed,
-			stats.MaxLifetimeClosed,
-		)
-	}
-
 	log.Println("Connected to database")
 }
