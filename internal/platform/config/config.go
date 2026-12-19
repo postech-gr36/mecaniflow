@@ -21,6 +21,7 @@ var (
 	DBSSLMode      string = "disable"
 	DBMaxIdleConns int    = 2
 	DBMaxOpenConns int    = 10
+	DBShowStats    bool   = false
 )
 
 func LoadEnvVars() {
