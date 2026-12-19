@@ -10,7 +10,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func Connect(c config.DBConfig) {
+func Connect(c config.DBConfig) (*gorm.DB, error) {
 	conStr := "postgres://" + c.User + ":" + c.Password + "@" + c.Host + ":" + c.Port + "/" + c.Name + "?sslmode=" + c.SSLMode
 
 	log.Println("Connecting to database...")
@@ -18,24 +18,24 @@ func Connect(c config.DBConfig) {
 	db, err := gorm.Open(postgres.Open(conStr), &gorm.Config{})
 	if err != nil {
 		log.Panic("Failed to connect to database")
-		panic(err)
+		return nil, err
 	}
 
 	sqlDB, err := db.DB()
 	if err != nil {
 		log.Panic("Failed to get database connection")
-		panic(err)
+		return nil, err
 	}
 
 	err = sqlDB.Ping()
 	if err != nil {
 		log.Panic("Failed to ping database")
-		panic(err)
+		return nil, err
 	}
 
 	// Connection pool settings
 	sqlDB.SetMaxIdleConns(c.MaxIdleConns)
 	sqlDB.SetMaxOpenConns(c.MaxOpenConns)
 
-	log.Println("Connected to database")
+	return db, nil
 }

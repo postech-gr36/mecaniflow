@@ -12,7 +12,11 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	database.Connect(cfg.DB)
+	db, err := database.Connect(cfg.DB)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Database connection established:", db != nil)
 
 	fmt.Println("Application:", cfg.AppName)
 	fmt.Println("Running on:", cfg.Port)
