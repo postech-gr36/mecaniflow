@@ -1,7 +1,14 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/postech-gr36/mecaniflow/internal/platform/config"
+)
 
 func main() {
-	fmt.Println("Hello, World!")
+	config.LoadEnvVars()
+
+	fmt.Println("Application:", config.AppName)
+	fmt.Println("Running on:", config.Port)
 }
