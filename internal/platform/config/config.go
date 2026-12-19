@@ -9,42 +9,76 @@ import (
 	"github.com/joho/godotenv"
 )
 
-var (
-	AppName string = "mecaniflow"
-	Port    string = "8080"
+type DBConfig struct {
+	Host, Port, User, Password, Name, SSLMode string
+	MaxIdleConns, MaxOpenConns                int
+	ShowStats                                 bool
+}
 
-	DBUser         string = "mecaniflow"
-	DBPwd          string = "mecaniflow"
-	DBHost         string = "localhost"
-	DBPort         string = "5432"
-	DBName         string = "mecaniflow"
-	DBSSLMode      string = "disable"
-	DBMaxIdleConns int    = 2
-	DBMaxOpenConns int    = 10
-	DBShowStats    bool   = false
-)
+type Config struct {
+	AppName string
+	Port    string
+	DB      DBConfig
+}
 
-func LoadEnvVars() {
+func Load() (Config, error) {
 
 	err := godotenv.Load()
 	if err != nil {
 		log.Println("Error loading .env file")
+		return Config{}, err
 	}
 
-	AppName = os.Getenv("APP_NAME")
-	Port = os.Getenv("PORT")
-	DBUser = os.Getenv("DB_USER")
-	DBPwd = os.Getenv("DB_PWD")
-	DBHost = os.Getenv("DB_HOST")
-	DBPort = os.Getenv("DB_PORT")
-	DBName = os.Getenv("DB_NAME")
-	DBSSLMode = os.Getenv("DB_SSL_MODE")
+	cfg := Config{
+		AppName: str("APP_NAME", "mecaniflow"),
+		Port:    str("PORT", "8080"),
+		DB: DBConfig{
+			Host:         str("DB_HOST", "localhost"),
+			Port:         str("DB_PORT", "5432"),
+			User:         str("DB_USER", "postgres"),
+			Password:     str("DB_PWD", ""),
+			Name:         str("DB_NAME", "mecaniflow"),
+			SSLMode:      str("DB_SSL_MODE", "disable"),
+			MaxIdleConns: integer("DB_MAX_IDLE_CONNS", 2),
+			MaxOpenConns: integer("DB_MAX_OPEN_CONNS", 10),
+			ShowStats:    boolean("DB_SHOW_STATS", false),
+		},
+	}
+	return cfg, nil
+}
 
-	if maxIdleConns := os.Getenv("DB_MAX_IDLE_CONNS"); maxIdleConns != "" {
-		DBMaxIdleConns, _ = strconv.Atoi(maxIdleConns)
+func str(key, defaultValue string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
+	}
+	return value
+}
+
+func integer(key string, defaultValue int) int {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
+	}
+	convValue, err := strconv.Atoi(value)
+	if err != nil {
+		log.Printf("Error converting %s to int: %v", key, err)
+		return defaultValue
 	}
 
-	if maxOpenConns := os.Getenv("DB_MAX_OPEN_CONNS"); maxOpenConns != "" {
-		DBMaxOpenConns, _ = strconv.Atoi(maxOpenConns)
+	return convValue
+}
+
+func boolean(key string, defaultValue bool) bool {
+	value := os.Getenv(key)
+	if value == "" {
+		return defaultValue
 	}
+	convValue, err := strconv.ParseBool(value)
+	if err != nil {
+		log.Printf("Error converting %s to bool: %v", key, err)
+		return defaultValue
+	}
+
+	return convValue
 }

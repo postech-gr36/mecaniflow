@@ -8,10 +8,13 @@ import (
 )
 
 func main() {
-	config.LoadEnvVars()
-	database.Connect()
+	cfg, err := config.Load()
+	if err != nil {
+		panic(err)
+	}
+	database.Connect(cfg.DB)
 
-	fmt.Println("Application:", config.AppName)
-	fmt.Println("Running on:", config.Port)
+	fmt.Println("Application:", cfg.AppName)
+	fmt.Println("Running on:", cfg.Port)
 
 }

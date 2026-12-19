@@ -10,8 +10,8 @@ import (
 	"gorm.io/gorm"
 )
 
-func Connect() {
-	conStr := "postgres://" + config.DBUser + ":" + config.DBPwd + "@" + config.DBHost + ":" + config.DBPort + "/" + config.DBName + "?sslmode=" + config.DBSSLMode
+func Connect(c config.DBConfig) {
+	conStr := "postgres://" + c.User + ":" + c.Password + "@" + c.Host + ":" + c.Port + "/" + c.Name + "?sslmode=" + c.SSLMode
 
 	log.Println("Connecting to database...")
 
@@ -34,12 +34,12 @@ func Connect() {
 	}
 
 	// Connection pool settings
-	sqlDB.SetMaxIdleConns(config.DBMaxIdleConns)
-	sqlDB.SetMaxOpenConns(config.DBMaxOpenConns)
+	sqlDB.SetMaxIdleConns(c.MaxIdleConns)
+	sqlDB.SetMaxOpenConns(c.MaxOpenConns)
 
 	// optional stats from pool setup by env var
 
-	if config.DBShowStats {
+	if c.ShowStats {
 		stats := sqlDB.Stats()
 		log.Printf("Database connection pool stats:\n MaxOpenConnections=%d,\n OpenConnections=%d,\n InUse=%d,\n Idle=%d,\n WaitCount=%d,\n WaitDuration=%s,\n MaxIdleClosed=%d,\n MaxLifetimeClosed=%d",
 			stats.MaxOpenConnections,
