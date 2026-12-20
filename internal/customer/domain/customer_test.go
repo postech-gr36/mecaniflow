@@ -1,10 +1,6 @@
-package domain_test
+package domain
 
-import (
-	"testing"
-
-	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
-)
+import "testing"
 
 func TestNewCustomer(t *testing.T) {
 	name := "John Doe"
@@ -12,7 +8,7 @@ func TestNewCustomer(t *testing.T) {
 	phoneNumber := "123-456-7890"
 	email := "john.doe@example.com"
 
-	customer := domain.NewCustomer(name, document, phoneNumber, email)
+	customer := NewCustomer(name, document, phoneNumber, email)
 
 	if customer.Name != name {
 		t.Errorf("Expected Name: %s, got: %s", name, customer.Name)
