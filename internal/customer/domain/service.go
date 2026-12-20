@@ -16,6 +16,14 @@ func (s *CustomerService) CreateCustomer(customer *Customer) error {
 	return nil
 }
 
+func (s *CustomerService) GetAllCustomers() ([]*Customer, error) {
+	customers, err := s.repo.FindAll()
+	if err != nil {
+		return nil, err
+	}
+	return customers, nil
+}
+
 func (s *CustomerService) GetCustomerByID(id uint) (*Customer, error) {
 	customer, err := s.repo.FindByID(id)
 	if err != nil {

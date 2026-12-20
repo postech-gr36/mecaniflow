@@ -32,16 +32,12 @@ func NewCustomerHandler(service *domain.CustomerService) *CustomerHandler {
 }
 
 func (h *CustomerHandler) RegisterRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("/customers", h.CreateCustomer)
-	mux.HandleFunc("/customers/{id}", h.GetCustomerByID)
+	mux.HandleFunc("POST /customers", h.CreateCustomer)
+	mux.HandleFunc("GET /customers", h.GetAllCustomers)
+	mux.HandleFunc("GET /customers/{id}", h.GetCustomerByID)
 }
 
 func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
-		return
-	}
-
 	var req CustomerRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid request body", http.StatusBadRequest)
@@ -63,12 +59,27 @@ func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request)
 	}
 }
 
-func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet {
-		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+func (h *CustomerHandler) GetAllCustomers(w http.ResponseWriter, r *http.Request) {
+	customers, err := h.service.GetAllCustomers()
+	if err != nil {
+		http.Error(w, "Failed to retrieve customers", http.StatusInternalServerError)
 		return
 	}
 
+	var resp []CustomerResponse
+	for _, customer := range customers {
+		resp = append(resp, *toCustomerResponse(customer))
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request) {
 	idStr := r.URL.Path[len("/customers/"):]
 	var id uint
 	if _, err := fmt.Sscanf(idStr, "%d", &id); err != nil {

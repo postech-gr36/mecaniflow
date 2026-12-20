@@ -5,4 +5,5 @@ type CustomerRepository interface {
 	FindByID(id uint) (*Customer, error)
 	FindByDocument(document string) (*Customer, error)
 	Update(customer *Customer) error
+	FindAll() ([]*Customer, error)
 }
