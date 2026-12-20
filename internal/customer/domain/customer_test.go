@@ -3,13 +3,17 @@ package domain
 import "testing"
 
 func TestNewCustomer(t *testing.T) {
+	id := uint(1)
 	name := "John Doe"
 	document := "12345678901"
 	phoneNumber := "123-456-7890"
 	email := "john.doe@example.com"
 
-	customer := NewCustomer(name, document, phoneNumber, email)
+	customer := NewCustomer(id, name, document, phoneNumber, email)
 
+	if customer.ID != id {
+		t.Errorf("Expected ID: %d, got: %d", id, customer.ID)
+	}
 	if customer.Name != name {
 		t.Errorf("Expected Name: %s, got: %s", name, customer.Name)
 	}
