@@ -1,0 +1,843 @@
+openapi: 3.0.0
+info:
+  title: Mecaniflow
+  version: 1.0.0
+  description: Endpoints para os fluxos de acompanhamento de Ordem de Serviço e gestão administrativa para o sistema Mecaniflow
+servers: []
+paths:
+  /service-orders/{id}/status/{statusNumber}:
+    put:
+      tags: [Service Orders]
+      operationId: SO1
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: statusNumber
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /customers/{id}:
+    get:
+      tags: [Customers]
+      operationId: CS1
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetCustomer'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    put:
+      tags: [Customers]
+      operationId: CS4
+      responses:
+        '200':
+          description: Response for status 200
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPutCustomer'
+      security:
+        - AdminAuth: []
+    delete:
+      tags: [Customers]
+      operationId: CS5
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /customers:
+    get:
+      tags: [Customers]
+      operationId: CS2
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetAllCustomers'
+      security:
+        - AdminAuth: []
+    post:
+      tags: [Customers]
+      operationId: CS3
+      responses:
+        '201':
+          description: Response for status 201
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostCustomer'
+      security:
+        - AdminAuth: []
+  /vehicles/{id}:
+    get:
+      tags: [Vehicles]
+      operationId: VE1
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetVehicle'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    put:
+      tags: [Vehicles]
+      operationId: VE4
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetVehicle'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPutVehicle'
+      security:
+        - AdminAuth: []
+    delete:
+      tags: [Vehicles]
+      operationId: VE5
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /vehicles:
+    get:
+      tags: [Vehicles]
+      operationId: VE2
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetAllVehicles'
+      security:
+        - AdminAuth: []
+    post:
+      tags: [Vehicles]
+      operationId: VE3
+      responses:
+        '201':
+          description: Response for status 201
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostVehicle'
+      security:
+        - AdminAuth: []
+  /supplies:
+    get:
+      tags: [Supplies]
+      operationId: SU1
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetAllSupplies'
+      security:
+        - AdminAuth: []
+    post:
+      tags: [Supplies]
+      operationId: SU3
+      responses:
+        '201':
+          description: Response for status 201
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostSupply'
+      security:
+        - AdminAuth: []
+  /supplies/{id}:
+    get:
+      tags: [Supplies]
+      operationId: SU2
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetSupply'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    put:
+      tags: [Supplies]
+      operationId: SU4
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetSupply'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPutSupply'
+      security:
+        - AdminAuth: []
+    delete:
+      tags: [Supplies]
+      operationId: SU5
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /customers/{document}:
+    get:
+      tags: [Customers]
+      operationId: CS6
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetCustomer'
+      parameters:
+        - name: document
+          in: path
+          required: true
+          schema:
+            type: string
+      security:
+        - AdminAuth: []
+  /services/metrics:
+    get:
+      tags: [Services]
+      operationId: SE6
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceMetric'
+      security:
+        - AdminAuth: []
+  /services:
+    get:
+      tags: [Services]
+      operationId: SE1
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetAllServices'
+      security:
+        - AdminAuth: []
+    post:
+      tags: [Services]
+      operationId: SE3
+      responses:
+        '201':
+          description: Response for status 201
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostService'
+      security:
+        - AdminAuth: []
+  /services/{id}:
+    get:
+      tags: [Services]
+      operationId: SE2
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetService'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    delete:
+      tags: [Services]
+      operationId: SE5
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /sevices/{id}:
+    put:
+      tags: [Services]
+      operationId: SE4
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetService'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostService'
+      security:
+        - AdminAuth: []
+  /auth:
+    post:
+      tags: [Auth]
+      operationId: AU1
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputAuth'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputAuth'
+  /service-orders:
+    get:
+      tags: [Service Orders]
+      operationId: SO2
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetAllOS'
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: customerId
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: vehicleId
+          in: query
+          required: false
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    post:
+      tags: [Service Orders]
+      operationId: SO4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPostOS'
+
+      responses:
+        '201':
+          description: Response for status 201
+      security:
+        - AdminAuth: []
+  /service-orders/{id}:
+    get:
+      tags: [Service Orders]
+      operationId: SO3
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetOS'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+    put:
+      tags: [Service Orders]
+      operationId: SO5
+      responses:
+        '200':
+          description: Response for status 200
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OutputGetOS'
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InputPutOS'
+      security:
+        - AdminAuth: []
+    delete:
+      tags: [Service Orders]
+      operationId: SO6
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /service-orders/{id}/approve:
+    put:
+      tags: [Service Orders]
+      operationId: SO7
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+  /service-orders/{id}/repprove:
+    put:
+      tags: [Service Orders]
+      operationId: SO8
+      responses:
+        '204':
+          description: Response for status 204
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      security:
+        - AdminAuth: []
+components:
+  schemas:
+    OutputGetCustomer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        document:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+      required:
+        - id
+        - name
+        - document
+        - phoneNumber
+        - email
+    InputPostCustomer:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        document:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+        - firstName
+        - lastName
+        - document
+        - phoneNumber
+        - email
+    OutputGetService:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        basePrice:
+          type: number
+      required:
+        - id
+        - name
+        - description
+        - basePrice
+    OutputGetVehicle:
+      type: object
+      properties:
+        id:
+          type: integer
+        brand:
+          type: string
+        model:
+          type: string
+        licensePlate:
+          type: string
+        manufactureYear:
+          type: integer
+        modelYear:
+          type: integer
+      required:
+        - id
+        - brand
+        - model
+        - licensePlate
+        - manufactureYear
+        - modelYear
+    InputPostService:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        basePrice:
+          type: number
+      required:
+        - name
+        - description
+        - basePrice
+    InputPostSupply:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        quantityInStock:
+          type: integer
+        minQuantity:
+          type: integer
+      required:
+        - name
+        - description
+        - price
+        - quantityInStock
+        - minQuantity
+    InputPostVehicle:
+      type: object
+      properties:
+        brand:
+          type: string
+        model:
+          type: string
+        licensePlate:
+          type: string
+        manufactureYear:
+          type: string
+        modelYear:
+          type: string
+      required:
+        - ' brand'
+        - model
+        - licensePlate
+        - manufactureYear
+        - modelYear
+    OutputGetSupply:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        quantityInStock:
+          type: integer
+        minQuantity:
+          type: integer
+      required:
+        - id
+        - name
+        - description
+        - price
+        - quantityInStock
+        - minQuantity
+    OutputGetAllCustomers:
+      type: array
+      items:
+        $ref: '#/components/schemas/OutputGetCustomer'
+    OutputGetAllVehicles:
+      type: array
+      items:
+        $ref: '#/components/schemas/OutputGetVehicle'
+    OutputGetAllServices:
+      type: array
+      items:
+        $ref: '#/components/schemas/OutputGetService'
+    OutputGetAllSupplies:
+      type: array
+      items:
+        $ref: '#/components/schemas/OutputGetSupply'
+    InputPutCustomer:
+      type: object
+      properties:
+        name:
+          type: string
+        document:
+          type: string
+        phoneNumber:
+          type: string
+        email:
+          type: string
+          format: email
+    InputPutService:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        basePrice:
+          type: number
+    InputPutSupply:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        quantityInStock:
+          type: integer
+        minQuantity:
+          type: integer
+    InputPutVehicle:
+      type: object
+      properties:
+        brand:
+          type: string
+        model:
+          type: string
+        licensePlate:
+          type: string
+        manufactureYear:
+          type: integer
+        modelYear:
+          type: integer
+    ServiceMetric:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        averageTimeSecs:
+          type: number
+        lowestTimeSecs:
+          type: number
+        maxTimeSecs:
+          type: number
+      required:
+        - id
+        - name
+        - averageTimeSecs
+        - lowestTimeSecs
+        - maxTimeSecs
+    InputAuth:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+    OutputAuth:
+      type: object
+      properties:
+        token:
+          type: string
+      required:
+        - token
+    OutputGetOS:
+      type: object
+      properties:
+        id:
+          type: integer
+        customerId:
+          type: integer
+        vehicleId:
+          type: integer
+        status:
+          type: integer
+        description:
+          type: string
+          nullable: true
+        totalQuote:
+          type: number
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - customerId
+        - vehicleId
+        - status
+    OutputGetAllOS:
+      type: array
+      items:
+        $ref: '#/components/schemas/OutputGetOS'
+    InputPostOS:
+      type: object
+      properties:
+        customerId:
+          type: integer
+        vehicleId:
+          type: integer
+        description:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+      required:
+        - customerId
+        - vehicleId
+    InputPutOS:
+      type: object
+      properties:
+        description:
+          type: string
+        totalQuote:
+          type: number
+        dueDate:
+          type: string
+  securitySchemes:
+    AdminAuth:
+      type: apiKey
+      name: Admin-Key
+      in: header
+security: []
