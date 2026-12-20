@@ -1,0 +1,111 @@
+package api
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+
+	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
+)
+
+type CustomerRequest struct {
+	Name        string `json:"name"`
+	Document    string `json:"document"`
+	PhoneNumber string `json:"phone_number"`
+	Email       string `json:"email"`
+}
+
+type CustomerResponse struct {
+	ID          uint   `json:"id"`
+	Name        string `json:"name"`
+	Document    string `json:"document"`
+	PhoneNumber string `json:"phone_number"`
+	Email       string `json:"email"`
+}
+
+type CustomerHandler struct {
+	service *domain.CustomerService
+}
+
+func NewCustomerHandler(service *domain.CustomerService) *CustomerHandler {
+	return &CustomerHandler{service: service}
+}
+
+func (h *CustomerHandler) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/customers", h.CreateCustomer)
+	mux.HandleFunc("/customers/{id}", h.GetCustomerByID)
+}
+
+func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	var req CustomerRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	customer := toDomainCustomer(&req)
+	if err := h.service.CreateCustomer(customer); err != nil {
+		http.Error(w, "Failed to create customer", http.StatusInternalServerError)
+		return
+	}
+
+	resp := toCustomerResponse(customer)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	idStr := r.URL.Path[len("/customers/"):]
+	var id uint
+	if _, err := fmt.Sscanf(idStr, "%d", &id); err != nil {
+		http.Error(w, "Invalid customer ID", http.StatusBadRequest)
+		return
+	}
+
+	customer, err := h.service.GetCustomerByID(id)
+	if err != nil {
+		http.Error(w, "Customer not found", http.StatusNotFound)
+		return
+	}
+
+	resp := toCustomerResponse(customer)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
+		return
+	}
+}
+
+func toDomainCustomer(req *CustomerRequest) *domain.Customer {
+	return &domain.Customer{
+		Name:        req.Name,
+		Document:    req.Document,
+		PhoneNumber: req.PhoneNumber,
+		Email:       req.Email,
+	}
+}
+
+func toCustomerResponse(customer *domain.Customer) *CustomerResponse {
+	return &CustomerResponse{
+		ID:          customer.ID,
+		Name:        customer.Name,
+		Document:    customer.Document,
+		PhoneNumber: customer.PhoneNumber,
+		Email:       customer.Email,
+	}
+}
