@@ -2,8 +2,10 @@ package main
 
 import (
 	"fmt"
-	"net/http"
 
+	"github.com/postech-gr36/mecaniflow/internal/customer/api"
+	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
+	"github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"
 	"github.com/postech-gr36/mecaniflow/internal/platform/database"
 	"github.com/postech-gr36/mecaniflow/internal/platform/httpserver"
@@ -19,12 +21,15 @@ func main() {
 		panic(err)
 	}
 	fmt.Println("Database connection established:", db != nil)
+	db.AutoMigrate(&postgres.CustomerModel{})
 
-	fmt.Println("Application:", cfg.AppName)
+	repo := postgres.NewCustomerRepository(db)
+	service := domain.NewCustomerService(repo)
+	handler := api.NewCustomerHandler(service)
 
-	server := httpserver.New(cfg.Port)
+	server := httpserver.New(cfg.Port, handler)
 	fmt.Println("HTTP server is running on port", cfg.Port)
-	if err := http.ListenAndServe(":"+cfg.Port, server.Handler); err != nil {
+	if err := server.ListenAndServe(); err != nil {
 		panic(err)
 	}
 
