@@ -31,3 +31,19 @@ func (s *CustomerService) GetCustomerByID(id uint) (*Customer, error) {
 	}
 	return customer, nil
 }
+
+func (s *CustomerService) UpdateCustomer(customer *Customer) error {
+	err := s.repo.Update(customer)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (s *CustomerService) DeleteCustomer(id uint) error {
+	err := s.repo.Delete(id)
+	if err != nil {
+		return err
+	}
+	return nil
+}

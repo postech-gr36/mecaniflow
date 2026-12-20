@@ -6,4 +6,5 @@ type CustomerRepository interface {
 	FindByDocument(document string) (*Customer, error)
 	Update(customer *Customer) error
 	FindAll() ([]*Customer, error)
+	Delete(id uint) error
 }

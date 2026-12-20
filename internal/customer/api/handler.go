@@ -35,6 +35,8 @@ func (h *CustomerHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /customers", h.CreateCustomer)
 	mux.HandleFunc("GET /customers", h.GetAllCustomers)
 	mux.HandleFunc("GET /customers/{id}", h.GetCustomerByID)
+	mux.HandleFunc("PUT /customers/{id}", h.UpdateCustomer)
+	mux.HandleFunc("DELETE /customers/{id}", h.DeleteCustomer)
 }
 
 func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request) {
@@ -100,6 +102,53 @@ func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request
 		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
 		return
 	}
+}
+
+func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request) {
+	idStr := r.URL.Path[len("/customers/"):]
+	var id uint
+	if _, err := fmt.Sscanf(idStr, "%d", &id); err != nil {
+		http.Error(w, "Invalid customer ID", http.StatusBadRequest)
+		return
+	}
+
+	var req CustomerRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	customer := toDomainCustomer(&req)
+	customer.ID = id
+
+	if err := h.service.UpdateCustomer(customer); err != nil {
+		http.Error(w, "Failed to update customer", http.StatusInternalServerError)
+		return
+	}
+
+	resp := toCustomerResponse(customer)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *CustomerHandler) DeleteCustomer(w http.ResponseWriter, r *http.Request) {
+	idStr := r.URL.Path[len("/customers/"):]
+	var id uint
+	if _, err := fmt.Sscanf(idStr, "%d", &id); err != nil {
+		http.Error(w, "Invalid customer ID", http.StatusBadRequest)
+		return
+	}
+
+	if err := h.service.DeleteCustomer(id); err != nil {
+		http.Error(w, "Failed to delete customer", http.StatusInternalServerError)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func toDomainCustomer(req *CustomerRequest) *domain.Customer {
