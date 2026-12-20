@@ -1,4 +1,4 @@
-package infrastructure
+package postgres
 
 import (
 	"gorm.io/gorm"
@@ -9,7 +9,7 @@ import (
 type CustomerModel struct {
 	gorm.Model
 	Name        string `gorm:"type:varchar(255);not null"`
-	Document    string `gorm:"type:varchar(14);uniqueindex;not null"`
+	Document    string `gorm:"type:varchar(14);uniqueIndex;not null"`
 	PhoneNumber string `gorm:"type:varchar(255);"`
 	Email       string `gorm:"type:varchar(255);"`
 }
@@ -21,6 +21,9 @@ func (CustomerModel) TableName() string {
 type CustomerRepository struct {
 	db *gorm.DB
 }
+
+// Compile-time check that CustomerRepository implements domain.CustomerRepository.
+var _ domain.CustomerRepository = (*CustomerRepository)(nil)
 
 func NewCustomerRepository(db *gorm.DB) *CustomerRepository {
 	return &CustomerRepository{db: db}
