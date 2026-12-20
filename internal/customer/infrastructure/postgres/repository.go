@@ -9,3 +9,15 @@ type CustomerModel struct {
 	PhoneNumber string `gorm:"type:varchar(255);"`
 	Email       string `gorm:"type:varchar(255);"`
 }
+
+func (CustomerModel) TableName() string {
+	return "customers"
+}
+
+type CustomerRepository struct {
+	db *gorm.DB
+}
+
+func NewCustomerRepository(db *gorm.DB) *CustomerRepository {
+	return &CustomerRepository{db: db}
+}
