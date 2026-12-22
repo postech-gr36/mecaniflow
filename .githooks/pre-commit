@@ -13,4 +13,4 @@ if [ -n "$unformatted" ]; then
 	exit 1
 fi
 
-make golangci
+make golangci && make test
