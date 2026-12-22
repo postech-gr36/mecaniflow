@@ -198,6 +198,8 @@ make up / down  # sobe / derruba tudo com Docker Compose
 make test       # testes
 make cover      # testes com cobertura
 make lint       # go fmt + go vet
+make golangci   # golangci-lint, mesma versão do CI
+make hooks      # ativa o pre-commit (gofmt + golangci-lint)
 make vulncheck  # govulncheck
 ```
 
