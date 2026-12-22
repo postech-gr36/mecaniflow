@@ -21,7 +21,9 @@ func main() {
 		panic(err)
 	}
 	fmt.Println("Database connection established:", db != nil)
-	db.AutoMigrate(&postgres.CustomerModel{})
+	if err := db.AutoMigrate(&postgres.CustomerModel{}); err != nil {
+		panic(err)
+	}
 
 	repo := postgres.NewCustomerRepository(db)
 	service := domain.NewCustomerService(repo)

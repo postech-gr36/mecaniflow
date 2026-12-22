@@ -10,7 +10,7 @@ type pingHandler struct{}
 
 func (pingHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) {
-		w.Write([]byte("pong"))
+		_, _ = w.Write([]byte("pong"))
 	})
 }
 

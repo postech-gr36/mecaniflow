@@ -11,7 +11,9 @@ func cleanEnv(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, k := range keys {
 		t.Setenv(k, "")
-		os.Unsetenv(k)
+		if err := os.Unsetenv(k); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

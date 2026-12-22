@@ -13,5 +13,5 @@ func TestConnectInvalidDatabase(t *testing.T) {
 		}
 	}()
 
-	Connect(config.DBConfig{Host: "127.0.0.1", Port: "1", User: "user", Password: "pwd", Name: "db", SSLMode: "disable"})
+	_, _ = Connect(config.DBConfig{Host: "127.0.0.1", Port: "1", User: "user", Password: "pwd", Name: "db", SSLMode: "disable"})
 }

@@ -14,7 +14,7 @@ import (
 	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
 )
 
-var dbErr = errors.New("db error")
+var errDB = errors.New("db error")
 
 var columns = []string{"id", "created_at", "updated_at", "deleted_at", "name", "document", "phone_number", "email"}
 
@@ -27,7 +27,7 @@ func newRepo(t *testing.T) (*CustomerRepository, sqlmock.Sqlmock) {
 		if err := mock.ExpectationsWereMet(); err != nil {
 			t.Error(err)
 		}
-		sqlDB.Close()
+		_ = sqlDB.Close()
 	})
 
 	db, err := gorm.Open(pg.New(pg.Config{Conn: sqlDB}), &gorm.Config{
@@ -67,9 +67,9 @@ func TestSave(t *testing.T) {
 
 func TestSaveError(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectQuery(`INSERT INTO "customers"`).WillReturnError(dbErr)
+	mock.ExpectQuery(`INSERT INTO "customers"`).WillReturnError(errDB)
 
-	if err := repo.Save(&domain.Customer{}); !errors.Is(err, dbErr) {
+	if err := repo.Save(&domain.Customer{}); !errors.Is(err, errDB) {
 		t.Errorf("expected db error, got %v", err)
 	}
 }
@@ -115,9 +115,9 @@ func TestFindByDocument(t *testing.T) {
 
 func TestFindByDocumentError(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnError(dbErr)
+	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnError(errDB)
 
-	if _, err := repo.FindByDocument("123"); !errors.Is(err, dbErr) {
+	if _, err := repo.FindByDocument("123"); !errors.Is(err, errDB) {
 		t.Errorf("expected db error, got %v", err)
 	}
 }
@@ -133,9 +133,9 @@ func TestUpdate(t *testing.T) {
 
 func TestUpdateError(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectExec(`UPDATE "customers" SET`).WillReturnError(dbErr)
+	mock.ExpectExec(`UPDATE "customers" SET`).WillReturnError(errDB)
 
-	if err := repo.Update(&domain.Customer{ID: 1}); !errors.Is(err, dbErr) {
+	if err := repo.Update(&domain.Customer{ID: 1}); !errors.Is(err, errDB) {
 		t.Errorf("expected db error, got %v", err)
 	}
 }
@@ -153,9 +153,9 @@ func TestDelete(t *testing.T) {
 
 func TestDeleteError(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectExec(`UPDATE "customers" SET "deleted_at"`).WillReturnError(dbErr)
+	mock.ExpectExec(`UPDATE "customers" SET "deleted_at"`).WillReturnError(errDB)
 
-	if err := repo.Delete(1); !errors.Is(err, dbErr) {
+	if err := repo.Delete(1); !errors.Is(err, errDB) {
 		t.Errorf("expected db error, got %v", err)
 	}
 }
@@ -178,9 +178,9 @@ func TestFindAll(t *testing.T) {
 
 func TestFindAllError(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnError(dbErr)
+	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnError(errDB)
 
-	if _, err := repo.FindAll(); !errors.Is(err, dbErr) {
+	if _, err := repo.FindAll(); !errors.Is(err, errDB) {
 		t.Errorf("expected db error, got %v", err)
 	}
 }

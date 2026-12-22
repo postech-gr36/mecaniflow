@@ -18,7 +18,7 @@ func New(port string, handlers ...Routes) *http.Server {
 	// TODO Implements JWT authentication middleware, error handling, Swagger UI and health check.
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("OK"))
+		_, _ = w.Write([]byte("OK"))
 	})
 
 	for _, handler := range handlers {
