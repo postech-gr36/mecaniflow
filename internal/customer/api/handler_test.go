@@ -1,0 +1,166 @@
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
+)
+
+type repoMock struct {
+	customers map[uint]*domain.Customer
+	err       error
+}
+
+func (m *repoMock) Save(c *domain.Customer) error {
+	if m.err != nil {
+		return m.err
+	}
+	c.ID = uint(len(m.customers) + 1)
+	m.customers[c.ID] = c
+	return nil
+}
+
+func (m *repoMock) FindByID(id uint) (*domain.Customer, error) {
+	if m.err != nil {
+		return nil, m.err
+	}
+	c, ok := m.customers[id]
+	if !ok {
+		return nil, errors.New("not found")
+	}
+	return c, nil
+}
+
+func (m *repoMock) FindByDocument(document string) (*domain.Customer, error) {
+	return nil, nil
+}
+
+func (m *repoMock) Update(c *domain.Customer) error {
+	if m.err != nil {
+		return m.err
+	}
+	m.customers[c.ID] = c
+	return nil
+}
+
+func (m *repoMock) FindAll() ([]*domain.Customer, error) {
+	if m.err != nil {
+		return nil, m.err
+	}
+	var list []*domain.Customer
+	for _, c := range m.customers {
+		list = append(list, c)
+	}
+	return list, nil
+}
+
+func (m *repoMock) Delete(id uint) error {
+	if m.err != nil {
+		return m.err
+	}
+	delete(m.customers, id)
+	return nil
+}
+
+const body = `{"name":"João","document":"12345678909","phone_number":"11999999999","email":"joao@email.com"}`
+
+func setup(repoErr error) *http.ServeMux {
+	repo := &repoMock{
+		customers: map[uint]*domain.Customer{
+			1: {ID: 1, Name: "Maria", Document: "98765432100"},
+		},
+		err: repoErr,
+	}
+	mux := http.NewServeMux()
+	NewCustomerHandler(domain.NewCustomerService(repo)).RegisterRoutes(mux)
+	return mux
+}
+
+func request(mux *http.ServeMux, method, url, body string) *httptest.ResponseRecorder {
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(method, url, strings.NewReader(body)))
+	return rec
+}
+
+func TestHandlerStatusCodes(t *testing.T) {
+	dbErr := errors.New("db error")
+
+	tests := []struct {
+		name   string
+		method string
+		url    string
+		body   string
+		err    error
+		status int
+	}{
+		{"create", http.MethodPost, "/customers", body, nil, http.StatusCreated},
+		{"create invalid body", http.MethodPost, "/customers", "{", nil, http.StatusBadRequest},
+		{"create db error", http.MethodPost, "/customers", body, dbErr, http.StatusInternalServerError},
+
+		{"get all", http.MethodGet, "/customers", "", nil, http.StatusOK},
+		{"get all db error", http.MethodGet, "/customers", "", dbErr, http.StatusInternalServerError},
+
+		{"get by id", http.MethodGet, "/customers/1", "", nil, http.StatusOK},
+		{"get by id not found", http.MethodGet, "/customers/2", "", nil, http.StatusNotFound},
+		{"get by id invalid", http.MethodGet, "/customers/abc", "", nil, http.StatusBadRequest},
+
+		{"update", http.MethodPut, "/customers/1", body, nil, http.StatusOK},
+		{"update invalid id", http.MethodPut, "/customers/abc", body, nil, http.StatusBadRequest},
+		{"update invalid body", http.MethodPut, "/customers/1", "{", nil, http.StatusBadRequest},
+		{"update db error", http.MethodPut, "/customers/1", body, dbErr, http.StatusInternalServerError},
+
+		{"delete", http.MethodDelete, "/customers/1", "", nil, http.StatusNoContent},
+		{"delete invalid id", http.MethodDelete, "/customers/abc", "", nil, http.StatusBadRequest},
+		{"delete db error", http.MethodDelete, "/customers/1", "", dbErr, http.StatusInternalServerError},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			rec := request(setup(tt.err), tt.method, tt.url, tt.body)
+			if rec.Code != tt.status {
+				t.Errorf("expected %d, got %d", tt.status, rec.Code)
+			}
+		})
+	}
+}
+
+func TestCreateCustomerResponse(t *testing.T) {
+	rec := request(setup(nil), http.MethodPost, "/customers", body)
+
+	var resp CustomerResponse
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+
+	expected := CustomerResponse{ID: 2, Name: "João", Document: "12345678909", PhoneNumber: "11999999999", Email: "joao@email.com"}
+	if resp != expected {
+		t.Errorf("expected %+v, got %+v", expected, resp)
+	}
+}
+
+func TestGetCustomerByIDResponse(t *testing.T) {
+	rec := request(setup(nil), http.MethodGet, "/customers/1", "")
+
+	var resp CustomerResponse
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.ID != 1 || resp.Name != "Maria" {
+		t.Errorf("unexpected response: %+v", resp)
+	}
+}
+
+func TestDeleteCustomerRemoves(t *testing.T) {
+	mux := setup(nil)
+	request(mux, http.MethodDelete, "/customers/1", "")
+
+	rec := request(mux, http.MethodGet, "/customers/1", "")
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("expected 404 after delete, got %d", rec.Code)
+	}
+}
