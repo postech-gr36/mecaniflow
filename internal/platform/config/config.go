@@ -16,9 +16,10 @@ type DBConfig struct {
 }
 
 type Config struct {
-	AppName string
-	Port    string
-	DB      DBConfig
+	AppName  string
+	Port     string
+	LogLevel string
+	DB       DBConfig
 }
 
 func Load() (Config, error) {
@@ -30,8 +31,9 @@ func Load() (Config, error) {
 	}
 
 	cfg := Config{
-		AppName: str("APP_NAME", "mecaniflow"),
-		Port:    str("PORT", "8080"),
+		AppName:  str("APP_NAME", "mecaniflow"),
+		Port:     str("PORT", "8080"),
+		LogLevel: str("LOG_LEVEL", "INFO"),
 		DB: DBConfig{
 			Host:         str("DB_HOST", "localhost"),
 			Port:         str("DB_PORT", "5432"),

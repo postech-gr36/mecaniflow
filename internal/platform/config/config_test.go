@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-var keys = []string{"APP_NAME", "PORT", "DB_HOST", "DB_PORT", "DB_USER", "DB_PWD", "DB_NAME", "DB_SSL_MODE", "DB_MAX_IDLE_CONNS", "DB_MAX_OPEN_CONNS"}
+var keys = []string{"APP_NAME", "PORT", "DB_HOST", "DB_PORT", "DB_USER", "DB_PWD", "DB_NAME", "DB_SSL_MODE", "DB_MAX_IDLE_CONNS", "DB_MAX_OPEN_CONNS", "LOG_LEVEL"}
 
 func cleanEnv(t *testing.T) {
 	t.Chdir(t.TempDir())
@@ -27,7 +27,7 @@ func TestLoadWithoutEnvFile(t *testing.T) {
 
 func TestLoad(t *testing.T) {
 	cleanEnv(t)
-	env := "APP_NAME=app\nPORT=3990\nDB_HOST=db\nDB_PORT=5433\nDB_USER=user\nDB_PWD=pwd\nDB_NAME=name\nDB_SSL_MODE=require\nDB_MAX_IDLE_CONNS=5\nDB_MAX_OPEN_CONNS=20\n"
+	env := "APP_NAME=app\nPORT=3990\nDB_HOST=db\nDB_PORT=5433\nDB_USER=user\nDB_PWD=pwd\nDB_NAME=name\nDB_SSL_MODE=require\nDB_MAX_IDLE_CONNS=5\nDB_MAX_OPEN_CONNS=20\nLOG_LEVEL=DEBUG\n"
 	if err := os.WriteFile(".env", []byte(env), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -38,9 +38,10 @@ func TestLoad(t *testing.T) {
 	}
 
 	expected := Config{
-		AppName: "app",
-		Port:    "3990",
-		DB:      DBConfig{Host: "db", Port: "5433", User: "user", Password: "pwd", Name: "name", SSLMode: "require", MaxIdleConns: 5, MaxOpenConns: 20},
+		AppName:  "app",
+		Port:     "3990",
+		LogLevel: "DEBUG",
+		DB:       DBConfig{Host: "db", Port: "5433", User: "user", Password: "pwd", Name: "name", SSLMode: "require", MaxIdleConns: 5, MaxOpenConns: 20},
 	}
 	if cfg != expected {
 		t.Errorf("expected %+v, got %+v", expected, cfg)
@@ -59,9 +60,10 @@ func TestLoadDefaults(t *testing.T) {
 	}
 
 	expected := Config{
-		AppName: "mecaniflow",
-		Port:    "8080",
-		DB:      DBConfig{Host: "localhost", Port: "5432", User: "postgres", Name: "mecaniflow", SSLMode: "disable", MaxIdleConns: 2, MaxOpenConns: 10},
+		AppName:  "mecaniflow",
+		Port:     "8080",
+		LogLevel: "INFO",
+		DB:       DBConfig{Host: "localhost", Port: "5432", User: "postgres", Name: "mecaniflow", SSLMode: "disable", MaxIdleConns: 2, MaxOpenConns: 10},
 	}
 	if cfg != expected {
 		t.Errorf("expected %+v, got %+v", expected, cfg)

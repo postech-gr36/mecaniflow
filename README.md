@@ -171,6 +171,8 @@ Para abrir, arraste o arquivo para [excalidraw.com](https://excalidraw.com) ou u
    cp .env.example .env
    ```
 
+   `LOG_LEVEL` define o nível de log: `DEBUG`, `INFO`, `WARN` ou `ERROR` (padrão `INFO`).
+
    <!-- TODO: documentar as variáveis em uma tabela (porta, conexão com o banco, segredo JWT, ...). -->
 
 3. Suba o ambiente completo (aplicação + banco de dados):

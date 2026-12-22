@@ -1,7 +1,8 @@
 package main
 
 import (
-	"fmt"
+	"log/slog"
+	"os"
 
 	"github.com/postech-gr36/mecaniflow/internal/customer/api"
 	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
@@ -9,6 +10,7 @@ import (
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"
 	"github.com/postech-gr36/mecaniflow/internal/platform/database"
 	"github.com/postech-gr36/mecaniflow/internal/platform/httpserver"
+	"github.com/postech-gr36/mecaniflow/internal/platform/logger"
 )
 
 func main() {
@@ -16,13 +18,20 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
+
+	log := logger.New(cfg.LogLevel)
+	slog.SetDefault(log)
+
 	db, err := database.Connect(cfg.DB)
 	if err != nil {
-		panic(err)
+		log.Error("failed to connect to database", "error", err)
+		os.Exit(1)
 	}
-	fmt.Println("Database connection established:", db != nil)
+	log.Info("database connected", "host", cfg.DB.Host, "name", cfg.DB.Name)
+
 	if err := db.AutoMigrate(&postgres.CustomerModel{}); err != nil {
-		panic(err)
+		log.Error("failed to run migrations", "error", err)
+		os.Exit(1)
 	}
 
 	repo := postgres.NewCustomerRepository(db)
@@ -30,9 +39,9 @@ func main() {
 	handler := api.NewCustomerHandler(service)
 
 	server := httpserver.New(cfg.Port, handler)
-	fmt.Println("HTTP server is running on port", cfg.Port)
+	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
 	if err := server.ListenAndServe(); err != nil {
-		panic(err)
+		log.Error("http server stopped", "error", err)
+		os.Exit(1)
 	}
-
 }
