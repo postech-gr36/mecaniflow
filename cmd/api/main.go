@@ -16,7 +16,8 @@ import (
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
-		panic(err)
+		slog.Error("failed to load config", "error", err)
+		os.Exit(1)
 	}
 
 	log := logger.New(cfg.LogLevel)

@@ -2,7 +2,8 @@
 package config
 
 import (
-	"log"
+	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 
@@ -24,10 +25,8 @@ type Config struct {
 
 func Load() (Config, error) {
 
-	err := godotenv.Load()
-	if err != nil {
-		log.Println("Error loading .env file")
-		return Config{}, err
+	if err := godotenv.Load(); err != nil {
+		return Config{}, fmt.Errorf("load .env file: %w", err)
 	}
 
 	cfg := Config{
@@ -63,7 +62,7 @@ func integer(key string, defaultValue int) int {
 	}
 	convValue, err := strconv.Atoi(value)
 	if err != nil {
-		log.Printf("Error converting %s to int: %v", key, err)
+		slog.Warn("invalid integer env var, using default", "key", key, "value", value, "default", defaultValue)
 		return defaultValue
 	}
 

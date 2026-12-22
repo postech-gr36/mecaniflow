@@ -3,34 +3,39 @@
 package database
 
 import (
-	"log"
+	"fmt"
+	"log/slog"
+	"time"
 
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 func Connect(c config.DBConfig) (*gorm.DB, error) {
 	conStr := "postgres://" + c.User + ":" + c.Password + "@" + c.Host + ":" + c.Port + "/" + c.Name + "?sslmode=" + c.SSLMode
 
-	log.Println("Connecting to database...")
+	slog.Debug("connecting to database", "host", c.Host, "port", c.Port, "name", c.Name)
 
-	db, err := gorm.Open(postgres.Open(conStr), &gorm.Config{})
+	db, err := gorm.Open(postgres.Open(conStr), &gorm.Config{
+		Logger: logger.NewSlogLogger(slog.Default(), logger.Config{
+			LogLevel:                  logger.Warn,
+			SlowThreshold:             200 * time.Millisecond,
+			IgnoreRecordNotFoundError: true,
+		}),
+	})
 	if err != nil {
-		log.Panic("Failed to connect to database")
-		return nil, err
+		return nil, fmt.Errorf("open database: %w", err)
 	}
 
 	sqlDB, err := db.DB()
 	if err != nil {
-		log.Panic("Failed to get database connection")
-		return nil, err
+		return nil, fmt.Errorf("get database connection: %w", err)
 	}
 
-	err = sqlDB.Ping()
-	if err != nil {
-		log.Panic("Failed to ping database")
-		return nil, err
+	if err := sqlDB.Ping(); err != nil {
+		return nil, fmt.Errorf("ping database: %w", err)
 	}
 
 	// Connection pool settings
