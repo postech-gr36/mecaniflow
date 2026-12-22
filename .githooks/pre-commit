@@ -5,12 +5,4 @@ if [ -z "$files" ]; then
 	exit 0
 fi
 
-unformatted=$(gofmt -l $files)
-if [ -n "$unformatted" ]; then
-	echo "arquivos sem gofmt:"
-	echo "$unformatted"
-	echo "rode: make lint"
-	exit 1
-fi
-
-make golangci && make test
+make lint && make test

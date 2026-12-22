@@ -197,9 +197,10 @@ make db         # sobe só o PostgreSQL
 make up / down  # sobe / derruba tudo com Docker Compose
 make test       # testes
 make cover      # testes com cobertura
-make lint       # go fmt + go vet
-make golangci   # golangci-lint, mesma versão do CI
-make hooks      # ativa o pre-commit (gofmt + golangci-lint + testes)
+make ci         # roda o mesmo pipeline do GitHub (build, lint, testes, vulncheck)
+make lint       # gofmt + go vet + golangci-lint, igual ao GitHub
+make fmt        # formata o código
+make hooks      # ativa o pre-commit (lint + testes)
 make vulncheck  # govulncheck
 ```
 

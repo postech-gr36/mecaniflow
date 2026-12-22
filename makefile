@@ -6,8 +6,9 @@ help:
 	@echo "make build      compila o binário em bin/"
 	@echo "make test       roda os testes"
 	@echo "make cover      roda os testes com cobertura"
-	@echo "make lint       go fmt + go vet"
-	@echo "make golangci   roda o golangci-lint (mesma versão do CI)"
+	@echo "make ci         roda o mesmo pipeline do GitHub (build, lint, testes, vulncheck)"
+	@echo "make lint       gofmt + go vet + golangci-lint, igual ao GitHub"
+	@echo "make fmt        formata o código com go fmt"
 	@echo "make hooks      ativa o pre-commit do repositório"
 	@echo "make vulncheck  roda o govulncheck"
 	@echo "make up         sobe a API e o banco com Docker Compose"
@@ -27,8 +28,15 @@ cover:
 	go test ./... -coverprofile=coverage.out
 	go tool cover -func=coverage.out
 
-lint:
+lint: check-fmt vet golangci
+
+fmt:
 	go fmt ./...
+
+check-fmt:
+	@test -z "$$(gofmt -l .)" || (echo "arquivos sem gofmt:"; gofmt -l .; echo "rode: make fmt"; exit 1)
+
+vet:
 	go vet ./...
 
 golangci:
@@ -40,6 +48,8 @@ hooks:
 vulncheck:
 	go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
+ci: build lint test vulncheck
+
 up:
 	docker compose up --build -d
 
@@ -49,4 +59,4 @@ down:
 db:
 	docker compose up -d postgres
 
-.PHONY: help run build test cover lint golangci hooks vulncheck up down db
+.PHONY: help run build test cover lint fmt check-fmt vet golangci hooks vulncheck ci up down db
