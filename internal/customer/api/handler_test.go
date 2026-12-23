@@ -37,7 +37,15 @@ func (m *repoMock) FindByID(id uint) (*domain.Customer, error) {
 }
 
 func (m *repoMock) FindByDocument(document string) (*domain.Customer, error) {
-	return nil, nil
+	if m.err != nil {
+		return nil, m.err
+	}
+	for _, c := range m.customers {
+		if c.Document == document {
+			return c, nil
+		}
+	}
+	return nil, errors.New("not found")
 }
 
 func (m *repoMock) Update(c *domain.Customer) error {
@@ -109,6 +117,11 @@ func TestHandlerStatusCodes(t *testing.T) {
 		{"get by id not found", http.MethodGet, "/customers/2", "", nil, http.StatusNotFound},
 		{"get by id invalid", http.MethodGet, "/customers/abc", "", nil, http.StatusBadRequest},
 
+		{"get by document", http.MethodGet, "/customers/document/98765432100", "", nil, http.StatusOK},
+		{"get by document not found", http.MethodGet, "/customers/document/11111111111", "", nil, http.StatusNotFound},
+		{"get by document db error", http.MethodGet, "/customers/document/98765432100", "", dbErr, http.StatusNotFound},
+		{"get by document empty", http.MethodGet, "/customers/document/", "", nil, http.StatusNotFound},
+
 		{"update", http.MethodPut, "/customers/1", body, nil, http.StatusOK},
 		{"update invalid id", http.MethodPut, "/customers/abc", body, nil, http.StatusBadRequest},
 		{"update invalid body", http.MethodPut, "/customers/1", "{", nil, http.StatusBadRequest},
@@ -162,5 +175,17 @@ func TestDeleteCustomerRemoves(t *testing.T) {
 	rec := request(mux, http.MethodGet, "/customers/1", "")
 	if rec.Code != http.StatusNotFound {
 		t.Errorf("expected 404 after delete, got %d", rec.Code)
+	}
+}
+
+func TestGetCustomerByDocumentResponse(t *testing.T) {
+	rec := request(setup(nil), http.MethodGet, "/customers/document/98765432100", "")
+
+	var resp CustomerResponse
+	if err := json.NewDecoder(rec.Body).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.ID != 1 || resp.Name != "Maria" || resp.Document != "98765432100" {
+		t.Errorf("unexpected response: %+v", resp)
 	}
 }

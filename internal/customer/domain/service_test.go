@@ -35,7 +35,15 @@ func (m *repoMock) FindByID(id uint) (*Customer, error) {
 }
 
 func (m *repoMock) FindByDocument(document string) (*Customer, error) {
-	return nil, nil
+	if m.err != nil {
+		return nil, m.err
+	}
+	for _, c := range m.customers {
+		if c.Document == document {
+			return c, nil
+		}
+	}
+	return nil, errors.New("not found")
 }
 
 func (m *repoMock) Update(c *Customer) error {
@@ -84,6 +92,18 @@ func TestCustomerService(t *testing.T) {
 		t.Errorf("expected João, got %s", found.Name)
 	}
 
+	found, err = service.GetCustomerByDocument("12345678909")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found.ID != 1 {
+		t.Errorf("expected id 1, got %d", found.ID)
+	}
+
+	if _, err := service.GetCustomerByDocument("00000000000"); err == nil {
+		t.Error("expected error for unknown document")
+	}
+
 	customer.Name = "João Silva"
 	if err := service.UpdateCustomer(customer); err != nil {
 		t.Fatal(err)
@@ -118,6 +138,9 @@ func TestCustomerServiceErrors(t *testing.T) {
 	}
 	if _, err := service.GetCustomerByID(1); err == nil {
 		t.Error("GetCustomerByID should fail")
+	}
+	if _, err := service.GetCustomerByDocument("12345678909"); err == nil {
+		t.Error("GetCustomerByDocument should fail")
 	}
 	if err := service.UpdateCustomer(&Customer{ID: 1}); err == nil {
 		t.Error("UpdateCustomer should fail")

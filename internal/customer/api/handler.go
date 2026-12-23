@@ -35,6 +35,7 @@ func (h *CustomerHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /customers", h.CreateCustomer)
 	mux.HandleFunc("GET /customers", h.GetAllCustomers)
 	mux.HandleFunc("GET /customers/{id}", h.GetCustomerByID)
+	mux.HandleFunc("GET /customers/document/{document}", h.GetCustomerByDocument)
 	mux.HandleFunc("PUT /customers/{id}", h.UpdateCustomer)
 	mux.HandleFunc("DELETE /customers/{id}", h.DeleteCustomer)
 }
@@ -90,6 +91,24 @@ func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request
 	}
 
 	customer, err := h.service.GetCustomerByID(id)
+	if err != nil {
+		http.Error(w, "Customer not found", http.StatusNotFound)
+		return
+	}
+
+	resp := toCustomerResponse(customer)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	if err := json.NewEncoder(w).Encode(resp); err != nil {
+		http.Error(w, "Failed to encode response", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *CustomerHandler) GetCustomerByDocument(w http.ResponseWriter, r *http.Request) {
+	document := r.PathValue("document")
+
+	customer, err := h.service.GetCustomerByDocument(document)
 	if err != nil {
 		http.Error(w, "Customer not found", http.StatusNotFound)
 		return

@@ -32,6 +32,14 @@ func (s *CustomerService) GetCustomerByID(id uint) (*Customer, error) {
 	return customer, nil
 }
 
+func (s *CustomerService) GetCustomerByDocument(document string) (*Customer, error) {
+	customer, err := s.repo.FindByDocument(document)
+	if err != nil {
+		return nil, err
+	}
+	return customer, nil
+}
+
 func (s *CustomerService) UpdateCustomer(customer *Customer) error {
 	err := s.repo.Update(customer)
 	if err != nil {
