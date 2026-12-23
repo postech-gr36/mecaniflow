@@ -29,7 +29,7 @@ func (m *repoMock) FindByID(id uint) (*Customer, error) {
 	}
 	c, ok := m.customers[id]
 	if !ok {
-		return nil, errors.New("not found")
+		return nil, ErrCustomerNotFound
 	}
 	return c, nil
 }
@@ -43,7 +43,7 @@ func (m *repoMock) FindByDocument(document string) (*Customer, error) {
 			return c, nil
 		}
 	}
-	return nil, errors.New("not found")
+	return nil, ErrCustomerNotFound
 }
 
 func (m *repoMock) Update(c *Customer) error {
@@ -147,5 +147,65 @@ func TestCustomerServiceErrors(t *testing.T) {
 	}
 	if err := service.DeleteCustomer(1); err == nil {
 		t.Error("DeleteCustomer should fail")
+	}
+}
+
+func TestCreateCustomerValidation(t *testing.T) {
+	service := NewCustomerService(newRepoMock())
+
+	if err := service.CreateCustomer(&Customer{Document: "123.456.789-00"}); !errors.Is(err, ErrInvalidDocument) {
+		t.Errorf("expected ErrInvalidDocument, got %v", err)
+	}
+
+	customer := &Customer{Name: "Oficina", Document: "12.abc.345/01de-35"}
+	if err := service.CreateCustomer(customer); err != nil {
+		t.Fatal(err)
+	}
+	if customer.Document != "12ABC34501DE35" {
+		t.Errorf("expected normalized document, got %s", customer.Document)
+	}
+
+	if err := service.CreateCustomer(&Customer{Document: "12ABC34501DE35"}); !errors.Is(err, ErrDocumentInUse) {
+		t.Errorf("expected ErrDocumentInUse, got %v", err)
+	}
+
+	found, err := service.GetCustomerByDocument("12.ABC.345/01DE-35")
+	if err != nil || found.ID != customer.ID {
+		t.Errorf("expected to find by masked document, got %v %v", found, err)
+	}
+}
+
+func TestUpdateCustomerValidation(t *testing.T) {
+	service := NewCustomerService(newRepoMock())
+	joao := &Customer{Name: "João", Document: "12345678909"}
+	maria := &Customer{Name: "Maria", Document: "98765432100"}
+	if err := service.CreateCustomer(joao); err != nil {
+		t.Fatal(err)
+	}
+	if err := service.CreateCustomer(maria); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := service.UpdateCustomer(&Customer{ID: joao.ID, Name: "João Silva", Document: "123.456.789-09"}); err != nil {
+		t.Errorf("updating with own document should work, got %v", err)
+	}
+	if err := service.UpdateCustomer(&Customer{ID: joao.ID, Document: "98765432100"}); !errors.Is(err, ErrDocumentInUse) {
+		t.Errorf("expected ErrDocumentInUse, got %v", err)
+	}
+	if err := service.UpdateCustomer(&Customer{ID: joao.ID, Document: "11111111111"}); !errors.Is(err, ErrInvalidDocument) {
+		t.Errorf("expected ErrInvalidDocument, got %v", err)
+	}
+	if err := service.UpdateCustomer(&Customer{ID: 99, Document: "11222333000181"}); !errors.Is(err, ErrCustomerNotFound) {
+		t.Errorf("expected ErrCustomerNotFound, got %v", err)
+	}
+}
+
+func TestCreateCustomerRepoError(t *testing.T) {
+	repo := newRepoMock()
+	repo.err = errors.New("db error")
+	service := NewCustomerService(repo)
+
+	if err := service.CreateCustomer(&Customer{Document: "12345678909"}); !errors.Is(err, repo.err) {
+		t.Errorf("expected db error, got %v", err)
 	}
 }

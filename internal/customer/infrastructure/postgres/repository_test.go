@@ -93,8 +93,8 @@ func TestFindByIDNotFound(t *testing.T) {
 	repo, mock := newRepo(t)
 	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnRows(sqlmock.NewRows(columns))
 
-	if _, err := repo.FindByID(2); !errors.Is(err, gorm.ErrRecordNotFound) {
-		t.Errorf("expected record not found, got %v", err)
+	if _, err := repo.FindByID(2); !errors.Is(err, domain.ErrCustomerNotFound) {
+		t.Errorf("expected customer not found, got %v", err)
 	}
 }
 
@@ -110,6 +110,24 @@ func TestFindByDocument(t *testing.T) {
 	}
 	if customer.ID != 3 || customer.Name != "Maria" {
 		t.Errorf("unexpected customer: %+v", customer)
+	}
+}
+
+func TestFindByDocumentNotFound(t *testing.T) {
+	repo, mock := newRepo(t)
+	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnRows(sqlmock.NewRows(columns))
+
+	if _, err := repo.FindByDocument("12345678909"); !errors.Is(err, domain.ErrCustomerNotFound) {
+		t.Errorf("expected customer not found, got %v", err)
+	}
+}
+
+func TestFindByIDError(t *testing.T) {
+	repo, mock := newRepo(t)
+	mock.ExpectQuery(`SELECT \* FROM "customers"`).WillReturnError(errDB)
+
+	if _, err := repo.FindByID(1); !errors.Is(err, errDB) {
+		t.Errorf("expected db error, got %v", err)
 	}
 }
 

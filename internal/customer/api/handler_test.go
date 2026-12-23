@@ -31,7 +31,7 @@ func (m *repoMock) FindByID(id uint) (*domain.Customer, error) {
 	}
 	c, ok := m.customers[id]
 	if !ok {
-		return nil, errors.New("not found")
+		return nil, domain.ErrCustomerNotFound
 	}
 	return c, nil
 }
@@ -45,7 +45,7 @@ func (m *repoMock) FindByDocument(document string) (*domain.Customer, error) {
 			return c, nil
 		}
 	}
-	return nil, errors.New("not found")
+	return nil, domain.ErrCustomerNotFound
 }
 
 func (m *repoMock) Update(c *domain.Customer) error {
@@ -81,6 +81,7 @@ func setup(repoErr error) *http.ServeMux {
 	repo := &repoMock{
 		customers: map[uint]*domain.Customer{
 			1: {ID: 1, Name: "Maria", Document: "98765432100"},
+			2: {ID: 2, Name: "Oficina", Document: "11222333000181"},
 		},
 		err: repoErr,
 	}
@@ -109,23 +110,30 @@ func TestHandlerStatusCodes(t *testing.T) {
 		{"create", http.MethodPost, "/customers", body, nil, http.StatusCreated},
 		{"create invalid body", http.MethodPost, "/customers", "{", nil, http.StatusBadRequest},
 		{"create db error", http.MethodPost, "/customers", body, dbErr, http.StatusInternalServerError},
+		{"create invalid document", http.MethodPost, "/customers", `{"name":"João","document":"12345678900"}`, nil, http.StatusBadRequest},
+		{"create document in use", http.MethodPost, "/customers", `{"name":"João","document":"987.654.321-00"}`, nil, http.StatusConflict},
 
 		{"get all", http.MethodGet, "/customers", "", nil, http.StatusOK},
 		{"get all db error", http.MethodGet, "/customers", "", dbErr, http.StatusInternalServerError},
 
 		{"get by id", http.MethodGet, "/customers/1", "", nil, http.StatusOK},
-		{"get by id not found", http.MethodGet, "/customers/2", "", nil, http.StatusNotFound},
+		{"get by id not found", http.MethodGet, "/customers/99", "", nil, http.StatusNotFound},
+		{"get by id db error", http.MethodGet, "/customers/1", "", dbErr, http.StatusInternalServerError},
 		{"get by id invalid", http.MethodGet, "/customers/abc", "", nil, http.StatusBadRequest},
 
 		{"get by document", http.MethodGet, "/customers/document/98765432100", "", nil, http.StatusOK},
 		{"get by document not found", http.MethodGet, "/customers/document/11111111111", "", nil, http.StatusNotFound},
-		{"get by document db error", http.MethodGet, "/customers/document/98765432100", "", dbErr, http.StatusNotFound},
+		{"get by document masked", http.MethodGet, "/customers/document/987.654.321-00", "", nil, http.StatusOK},
+		{"get by document db error", http.MethodGet, "/customers/document/98765432100", "", dbErr, http.StatusInternalServerError},
 		{"get by document empty", http.MethodGet, "/customers/document/", "", nil, http.StatusNotFound},
 
 		{"update", http.MethodPut, "/customers/1", body, nil, http.StatusOK},
 		{"update invalid id", http.MethodPut, "/customers/abc", body, nil, http.StatusBadRequest},
 		{"update invalid body", http.MethodPut, "/customers/1", "{", nil, http.StatusBadRequest},
 		{"update db error", http.MethodPut, "/customers/1", body, dbErr, http.StatusInternalServerError},
+		{"update not found", http.MethodPut, "/customers/99", body, nil, http.StatusNotFound},
+		{"update invalid document", http.MethodPut, "/customers/1", `{"name":"Maria","document":"11111111111"}`, nil, http.StatusBadRequest},
+		{"update document in use", http.MethodPut, "/customers/1", `{"name":"Maria","document":"11222333000181"}`, nil, http.StatusConflict},
 
 		{"delete", http.MethodDelete, "/customers/1", "", nil, http.StatusNoContent},
 		{"delete invalid id", http.MethodDelete, "/customers/abc", "", nil, http.StatusBadRequest},
@@ -150,7 +158,7 @@ func TestCreateCustomerResponse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expected := CustomerResponse{ID: 2, Name: "João", Document: "12345678909", PhoneNumber: "11999999999", Email: "joao@email.com"}
+	expected := CustomerResponse{ID: 3, Name: "João", Document: "12345678909", PhoneNumber: "11999999999", Email: "joao@email.com"}
 	if resp != expected {
 		t.Errorf("expected %+v, got %+v", expected, resp)
 	}

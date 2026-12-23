@@ -2,7 +2,9 @@ package api
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
 
 	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
@@ -49,7 +51,7 @@ func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request)
 
 	customer := toDomainCustomer(&req)
 	if err := h.service.CreateCustomer(customer); err != nil {
-		http.Error(w, "Failed to create customer", http.StatusInternalServerError)
+		writeError(w, err)
 		return
 	}
 
@@ -92,7 +94,7 @@ func (h *CustomerHandler) GetCustomerByID(w http.ResponseWriter, r *http.Request
 
 	customer, err := h.service.GetCustomerByID(id)
 	if err != nil {
-		http.Error(w, "Customer not found", http.StatusNotFound)
+		writeError(w, err)
 		return
 	}
 
@@ -110,7 +112,7 @@ func (h *CustomerHandler) GetCustomerByDocument(w http.ResponseWriter, r *http.R
 
 	customer, err := h.service.GetCustomerByDocument(document)
 	if err != nil {
-		http.Error(w, "Customer not found", http.StatusNotFound)
+		writeError(w, err)
 		return
 	}
 
@@ -141,7 +143,7 @@ func (h *CustomerHandler) UpdateCustomer(w http.ResponseWriter, r *http.Request)
 	customer.ID = id
 
 	if err := h.service.UpdateCustomer(customer); err != nil {
-		http.Error(w, "Failed to update customer", http.StatusInternalServerError)
+		writeError(w, err)
 		return
 	}
 
@@ -186,5 +188,19 @@ func toCustomerResponse(customer *domain.Customer) *CustomerResponse {
 		Document:    customer.Document,
 		PhoneNumber: customer.PhoneNumber,
 		Email:       customer.Email,
+	}
+}
+
+func writeError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, domain.ErrInvalidDocument):
+		http.Error(w, "Invalid CPF or CNPJ", http.StatusBadRequest)
+	case errors.Is(err, domain.ErrDocumentInUse):
+		http.Error(w, "Document already registered", http.StatusConflict)
+	case errors.Is(err, domain.ErrCustomerNotFound):
+		http.Error(w, "Customer not found", http.StatusNotFound)
+	default:
+		slog.Error("customer request failed", "error", err)
+		http.Error(w, "Internal server error", http.StatusInternalServerError)
 	}
 }

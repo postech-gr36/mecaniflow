@@ -1,6 +1,8 @@
 package postgres
 
 import (
+	"errors"
+
 	"gorm.io/gorm"
 
 	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
@@ -49,6 +51,9 @@ func (r *CustomerRepository) Save(customer *domain.Customer) error {
 func (r *CustomerRepository) FindByID(id uint) (*domain.Customer, error) {
 	var model CustomerModel
 	result := r.db.First(&model, id)
+	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrCustomerNotFound
+	}
 	if result.Error != nil {
 		return nil, result.Error
 	}
@@ -59,6 +64,9 @@ func (r *CustomerRepository) FindByID(id uint) (*domain.Customer, error) {
 func (r *CustomerRepository) FindByDocument(document string) (*domain.Customer, error) {
 	var model CustomerModel
 	result := r.db.Where("document = ?", document).First(&model)
+	if errors.Is(result.Error, gorm.ErrRecordNotFound) {
+		return nil, domain.ErrCustomerNotFound
+	}
 	if result.Error != nil {
 		return nil, result.Error
 	}

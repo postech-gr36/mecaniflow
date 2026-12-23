@@ -1,5 +1,7 @@
 package domain
 
+import "errors"
+
 type CustomerService struct {
 	repo CustomerRepository
 }
@@ -9,11 +11,10 @@ func NewCustomerService(repo CustomerRepository) *CustomerService {
 }
 
 func (s *CustomerService) CreateCustomer(customer *Customer) error {
-	err := s.repo.Save(customer)
-	if err != nil {
+	if err := s.checkDocument(customer); err != nil {
 		return err
 	}
-	return nil
+	return s.repo.Save(customer)
 }
 
 func (s *CustomerService) GetAllCustomers() ([]*Customer, error) {
@@ -33,7 +34,7 @@ func (s *CustomerService) GetCustomerByID(id uint) (*Customer, error) {
 }
 
 func (s *CustomerService) GetCustomerByDocument(document string) (*Customer, error) {
-	customer, err := s.repo.FindByDocument(document)
+	customer, err := s.repo.FindByDocument(NormalizeDocument(document))
 	if err != nil {
 		return nil, err
 	}
@@ -41,17 +42,38 @@ func (s *CustomerService) GetCustomerByDocument(document string) (*Customer, err
 }
 
 func (s *CustomerService) UpdateCustomer(customer *Customer) error {
-	err := s.repo.Update(customer)
-	if err != nil {
+	if _, err := s.repo.FindByID(customer.ID); err != nil {
 		return err
 	}
-	return nil
+	if err := s.checkDocument(customer); err != nil {
+		return err
+	}
+	return s.repo.Update(customer)
 }
 
 func (s *CustomerService) DeleteCustomer(id uint) error {
 	err := s.repo.Delete(id)
 	if err != nil {
 		return err
+	}
+	return nil
+}
+
+func (s *CustomerService) checkDocument(customer *Customer) error {
+	customer.Document = NormalizeDocument(customer.Document)
+	if !IsValidDocument(customer.Document) {
+		return ErrInvalidDocument
+	}
+
+	existing, err := s.repo.FindByDocument(customer.Document)
+	if errors.Is(err, ErrCustomerNotFound) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if existing.ID != customer.ID {
+		return ErrDocumentInUse
 	}
 	return nil
 }
