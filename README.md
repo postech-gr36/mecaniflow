@@ -171,6 +171,8 @@ Para abrir, arraste o arquivo para [excalidraw.com](https://excalidraw.com) ou u
    cp .env.example .env
    ```
 
+   `LOG_LEVEL` define o nível de log: `DEBUG`, `INFO`, `WARN` ou `ERROR` (padrão `INFO`).
+
    <!-- TODO: documentar as variáveis em uma tabela (porta, conexão com o banco, segredo JWT, ...). -->
 
 3. Suba o ambiente completo (aplicação + banco de dados):
@@ -195,7 +197,10 @@ make db         # sobe só o PostgreSQL
 make up / down  # sobe / derruba tudo com Docker Compose
 make test       # testes
 make cover      # testes com cobertura
-make lint       # go fmt + go vet
+make ci         # roda o mesmo pipeline do GitHub (build, lint, testes, vulncheck)
+make lint       # gofmt + go vet + golangci-lint, igual ao GitHub
+make fmt        # formata o código
+make hooks      # ativa o pre-commit (lint + testes)
 make vulncheck  # govulncheck
 ```
 
