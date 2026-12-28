@@ -178,10 +178,16 @@ Para abrir, arraste o arquivo para [excalidraw.com](https://excalidraw.com) ou u
 3. Suba o ambiente completo (aplicação + banco de dados):
 
    ```bash
-   docker compose up --build
+   docker compose up --build -d
    ```
 
-4. A API ficará disponível em `http://localhost:8080`.
+   Ou pode rodar com o make:
+
+   ```bash
+   make up
+   ```
+
+4. A API ficará disponível em `http://localhost:3990` (porta definida por `PORT` no `.env`).
 
 Para encerrar o ambiente:
 
@@ -227,7 +233,7 @@ go tool cover -html=coverage.out   # relatório no navegador
 Com a aplicação em execução, a documentação interativa estará disponível em:
 
 ```
-http://localhost:8080/swagger/index.html
+http://localhost:3990/swagger/index.html
 ```
 
 <!-- TODO: confirmar URL e, se houver, informar o caminho do arquivo OpenAPI versionado no repositório. -->
@@ -243,7 +249,7 @@ Authorization: Bearer <token>
 Procedimento para obter o token:
 
 ```bash
-curl -X POST http://localhost:8080/TODO/login \
+curl -X POST http://localhost:3990/TODO/login \
   -H "Content-Type: application/json" \
   -d '{"username": "TODO", "password": "TODO"}'
 ```
@@ -373,7 +379,7 @@ export TOKEN=<token JWT>
 
 docker run --rm -v "$(pwd)/docs/security:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
   zap-api-scan.py \
-    -t http://host.docker.internal:8080/swagger/doc.json \
+    -t http://host.docker.internal:3990/swagger/doc.json \
     -f openapi \
     -r zap-report.html \
     -z "-config replacer.full_list(0).description=auth \
