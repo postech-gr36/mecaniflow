@@ -20,8 +20,25 @@ func cleanEnv(t *testing.T) {
 func TestLoadWithoutEnvFile(t *testing.T) {
 	cleanEnv(t)
 
+	t.Setenv("DB_HOST", "postgres")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("expected no error without .env file, got %v", err)
+	}
+	if cfg.DB.Host != "postgres" {
+		t.Errorf("expected DB host from environment, got %q", cfg.DB.Host)
+	}
+}
+
+func TestLoadInvalidEnvFile(t *testing.T) {
+	cleanEnv(t)
+	if err := os.WriteFile(".env", []byte("APP_NAME=\"unterminated"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
 	if _, err := Load(); err == nil {
-		t.Error("expected error without .env file")
+		t.Error("expected error with malformed .env file")
 	}
 }
 

@@ -54,7 +54,7 @@ up:
 	docker compose up --build -d
 
 down:
-	docker compose down
+	docker compose down -v
 
 db:
 	docker compose up -d postgres
