@@ -4,9 +4,14 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/postech-gr36/mecaniflow/internal/customer/api"
-	"github.com/postech-gr36/mecaniflow/internal/customer/domain"
-	"github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
+	customerApi "github.com/postech-gr36/mecaniflow/internal/customer/api"
+	customerDomain "github.com/postech-gr36/mecaniflow/internal/customer/domain"
+	customerPostgres "github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
+
+	supplyApi "github.com/postech-gr36/mecaniflow/internal/supplies/api"
+	supplyDomain "github.com/postech-gr36/mecaniflow/internal/supplies/domain"
+	supplyPostgres "github.com/postech-gr36/mecaniflow/internal/supplies/infrastructure/postgres"
+
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"
 	"github.com/postech-gr36/mecaniflow/internal/platform/database"
 	"github.com/postech-gr36/mecaniflow/internal/platform/httpserver"
@@ -30,16 +35,25 @@ func main() {
 	}
 	log.Info("database connected", "host", cfg.DB.Host, "name", cfg.DB.Name)
 
-	if err := db.AutoMigrate(&postgres.CustomerModel{}); err != nil {
-		log.Error("failed to run migrations", "error", err)
+	if err := db.AutoMigrate(&customerPostgres.CustomerModel{}); err != nil {
+		log.Error("failed to run migrations for customers", "error", err)
 		os.Exit(1)
 	}
 
-	repo := postgres.NewCustomerRepository(db)
-	service := domain.NewCustomerService(repo)
-	handler := api.NewCustomerHandler(service)
+	if err := db.AutoMigrate(&supplyPostgres.SupplyModel{}); err != nil {
+		log.Error("failed to run migrations for supplies", "error", err)
+		os.Exit(1)
+	}
 
-	server := httpserver.New(cfg.Port, handler)
+	customerRepo := customerPostgres.NewCustomerRepository(db)
+	customerService := customerDomain.NewCustomerService(customerRepo)
+	customerHandler := customerApi.NewCustomerHandler(customerService)
+
+	supplyRepo := supplyPostgres.NewSupplyRepository(db)
+	supplyService := supplyDomain.NewSupplyService(supplyRepo)
+	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
+
+	server := httpserver.New(cfg.Port, customerHandler, supplyHandler)
 	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
 	if err := server.ListenAndServe(); err != nil {
 		log.Error("http server stopped", "error", err)
