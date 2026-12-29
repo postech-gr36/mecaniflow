@@ -75,7 +75,7 @@ func (m *repoMock) Delete(id uint) error {
 	return nil
 }
 
-const body = `{"name":"João","document":"12345678909","phone_number":"11999999999","email":"joao@email.com"}`
+const body = `{"name":"João","document":"12345678909","phoneNumber":"11999999999","email":"joao@email.com"}`
 
 func setup(repoErr error) *http.ServeMux {
 	repo := &repoMock{

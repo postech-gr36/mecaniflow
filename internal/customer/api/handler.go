@@ -13,7 +13,7 @@ import (
 type CustomerRequest struct {
 	Name        string `json:"name"`
 	Document    string `json:"document"`
-	PhoneNumber string `json:"phone_number"`
+	PhoneNumber string `json:"phoneNumber"`
 	Email       string `json:"email"`
 }
 
@@ -21,7 +21,7 @@ type CustomerResponse struct {
 	ID          uint   `json:"id"`
 	Name        string `json:"name"`
 	Document    string `json:"document"`
-	PhoneNumber string `json:"phone_number"`
+	PhoneNumber string `json:"phoneNumber"`
 	Email       string `json:"email"`
 }
 
