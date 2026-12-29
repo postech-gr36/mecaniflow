@@ -6,8 +6,8 @@ import (
 )
 
 type repoMock struct {
-	supplies  map[uint]*Supply
-	err       error
+	supplies map[uint]*Supply
+	err      error
 }
 
 func newRepoMock() *repoMock {

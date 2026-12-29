@@ -19,8 +19,8 @@ type SupplyRequest struct {
 }
 
 type SupplyResponse struct {
-	ID          uint        `json:"id"`
-	Name        string      `json:"name"`
+	ID              uint    `json:"id"`
+	Name            string  `json:"name"`
 	Description     string  `json:"description"`
 	Price           float64 `json:"price"`
 	QuantityInStock int     `json:"quantity_in_stock"`
@@ -157,9 +157,9 @@ func (h *SupplyHandler) DeleteSupply(w http.ResponseWriter, r *http.Request) {
 
 func toDomainSupply(req *SupplyRequest) *domain.Supply {
 	return &domain.Supply{
-		Name:		     req.Name,
+		Name:            req.Name,
 		Description:     req.Description,
-		Price:		     req.Price,
+		Price:           req.Price,
 		QuantityInStock: req.QuantityInStock,
 		MinQuantity:     req.MinQuantity,
 	}
@@ -168,9 +168,9 @@ func toDomainSupply(req *SupplyRequest) *domain.Supply {
 func toSupplyResponse(supply *domain.Supply) *SupplyResponse {
 	return &SupplyResponse{
 		ID:              supply.ID,
-		Name:		     supply.Name,
+		Name:            supply.Name,
 		Description:     supply.Description,
-		Price:		     supply.Price,
+		Price:           supply.Price,
 		QuantityInStock: supply.QuantityInStock,
 		MinQuantity:     supply.MinQuantity,
 	}

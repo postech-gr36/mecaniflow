@@ -4,12 +4,12 @@ import (
 	"log/slog"
 	"os"
 
-	customerApi      "github.com/postech-gr36/mecaniflow/internal/customer/api"
-	customerDomain   "github.com/postech-gr36/mecaniflow/internal/customer/domain"
+	customerApi "github.com/postech-gr36/mecaniflow/internal/customer/api"
+	customerDomain "github.com/postech-gr36/mecaniflow/internal/customer/domain"
 	customerPostgres "github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
 
-	supplyApi      "github.com/postech-gr36/mecaniflow/internal/supplies/api"
-	supplyDomain   "github.com/postech-gr36/mecaniflow/internal/supplies/domain"
+	supplyApi "github.com/postech-gr36/mecaniflow/internal/supplies/api"
+	supplyDomain "github.com/postech-gr36/mecaniflow/internal/supplies/domain"
 	supplyPostgres "github.com/postech-gr36/mecaniflow/internal/supplies/infrastructure/postgres"
 
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"

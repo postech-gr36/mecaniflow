@@ -12,8 +12,8 @@ import (
 )
 
 type repoMock struct {
-	supplies  map[uint]*domain.Supply
-	err       error
+	supplies map[uint]*domain.Supply
+	err      error
 }
 
 func (m *repoMock) Save(c *domain.Supply) error {
@@ -136,7 +136,7 @@ func TestCreateSupplyResponse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	expected := SupplyResponse{ID: 3, Name: "<supply name>", Description: "<supply description>", Price: 19.99, QuantityInStock: 40, MinQuantity: 10 }
+	expected := SupplyResponse{ID: 3, Name: "<supply name>", Description: "<supply description>", Price: 19.99, QuantityInStock: 40, MinQuantity: 10}
 	if resp != expected {
 		t.Errorf("expected %+v, got %+v", expected, resp)
 	}

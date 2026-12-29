@@ -11,10 +11,10 @@ type Supply struct {
 
 func NewSupply(ID uint, name, description string, price float64, quantityInStock, minQuantity int) *Supply {
 	return &Supply{
-		ID:			     ID,
-		Name:		     name,
+		ID:              ID,
+		Name:            name,
 		Description:     description,
-		Price:		     price,
+		Price:           price,
 		QuantityInStock: quantityInStock,
 		MinQuantity:     minQuantity,
 	}
