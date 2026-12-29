@@ -14,8 +14,8 @@ type SupplyRequest struct {
 	Name            string  `json:"name"`
 	Description     string  `json:"description"`
 	Price           float64 `json:"price"`
-	QuantityInStock int     `json:"quantity_in_stock"`
-	MinQuantity     int     `json:"min_quantity"`
+	QuantityInStock int     `json:"quantityInStock"`
+	MinQuantity     int     `json:"minQuantity"`
 }
 
 type SupplyResponse struct {
@@ -23,8 +23,8 @@ type SupplyResponse struct {
 	Name            string  `json:"name"`
 	Description     string  `json:"description"`
 	Price           float64 `json:"price"`
-	QuantityInStock int     `json:"quantity_in_stock"`
-	MinQuantity     int     `json:"min_quantity"`
+	QuantityInStock int     `json:"quantityInStock"`
+	MinQuantity     int     `json:"minQuantity"`
 }
 
 type SupplyHandler struct {
