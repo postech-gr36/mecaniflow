@@ -19,10 +19,12 @@ type DBConfig struct {
 }
 
 type Config struct {
-	AppName  string
-	Port     string
-	LogLevel string
-	DB       DBConfig
+	AppName    string
+	Port       string
+	LogLevel   string
+	DB         DBConfig
+	SecretHash string
+	SecretKey  string
 }
 
 func Load() (Config, error) {
@@ -44,6 +46,8 @@ func Load() (Config, error) {
 			MaxIdleConns: integer("DB_MAX_IDLE_CONNS", 2),
 			MaxOpenConns: integer("DB_MAX_OPEN_CONNS", 10),
 		},
+		SecretHash: str("SECRET_HASH", "default_secret_hash"),
+		SecretKey:  str("SECRET_KEY", "default_secret_key"),
 	}
 	return cfg, nil
 }
