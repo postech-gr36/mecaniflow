@@ -245,20 +245,19 @@ As APIs administrativas exigem um token **JWT** no cabeçalho `Authorization`:
 ```
 Authorization: Bearer <token>
 ```
+Com o banco no ar (`make db` ou `make up`), crie o usuário de demonstração com `make seed`. O comando cria a tabela se ela ainda não existir e pode ser rodado de novo sem problema: um usuário que já existe não é alterado. Essas credenciais são públicas, então nunca rode o seed em produção.
 
 Procedimento para obter o token:
 
 ```bash
-curl -X POST http://localhost:3990/TODO/login \
+curl -X POST http://localhost:3990/auth \
   -H "Content-Type: application/json" \
-  -d '{"username": "TODO", "password": "TODO"}'
+  -d '{"email": "admin@mecaniflow.com", "password": "mecaniflow123"}'
 ```
-
-<!-- TODO: informar usuário de demonstração criado no seed (nunca credenciais reais). -->
 
 | Perfil | Usuário | Senha |
 | --- | --- | --- |
-| Administrador | `TODO` | `TODO` |
+| Administrador | `admin@mecaniflow.com` | `mecaniflow123` |
 
 ## Estrutura de diretórios
 

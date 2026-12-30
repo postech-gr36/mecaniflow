@@ -12,10 +12,10 @@ type Routes interface {
 	RegisterRoutes(mux *http.ServeMux)
 }
 
-func New(port string, handlers ...Routes) *http.Server {
+func New(port, jwtSecret string, handlers ...Routes) *http.Server {
 	mux := http.NewServeMux()
 
-	// TODO Implements JWT authentication middleware, error handling, Swagger UI and health check.
+	// TODO Implements error handling and Swagger UI.
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
@@ -27,7 +27,7 @@ func New(port string, handlers ...Routes) *http.Server {
 
 	return &http.Server{
 		Addr:              ":" + port,
-		Handler:           mux,
+		Handler:           requireAuth(mux, jwtSecret),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
