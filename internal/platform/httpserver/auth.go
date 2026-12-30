@@ -7,7 +7,6 @@ import (
 	"github.com/postech-gr36/mecaniflow/internal/platform/token"
 )
 
-// Routes that work without a token, written as they are registered on the mux.
 var publicRoutes = map[string]bool{
 	"/health":    true,
 	"POST /auth": true,
@@ -15,7 +14,6 @@ var publicRoutes = map[string]bool{
 
 func requireAuth(mux *http.ServeMux, jwtSecret string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The pattern is empty when no route matches; the mux answers 404 or 405.
 		_, pattern := mux.Handler(r)
 		if pattern == "" || publicRoutes[pattern] {
 			mux.ServeHTTP(w, r)

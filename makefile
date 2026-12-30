@@ -14,6 +14,7 @@ help:
 	@echo "make up         sobe a API e o banco com Docker Compose"
 	@echo "make down       derruba o ambiente do Docker Compose"
 	@echo "make db         sobe só o PostgreSQL"
+	@echo "make seed       cria o usuário de demonstração (nunca em produção)"
 
 run:
 	go run ./cmd/api
@@ -59,4 +60,7 @@ down:
 db:
 	docker compose up -d postgres
 
-.PHONY: help run build test cover lint fmt check-fmt vet golangci hooks vulncheck ci up down db
+seed:
+	go run ./cmd/seed
+
+.PHONY: help run build test cover lint fmt check-fmt vet golangci hooks vulncheck ci up down db seed

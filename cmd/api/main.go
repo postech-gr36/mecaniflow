@@ -4,6 +4,10 @@ import (
 	"log/slog"
 	"os"
 
+	identityApi "github.com/postech-gr36/mecaniflow/internal/identity/api"
+	identityDomain "github.com/postech-gr36/mecaniflow/internal/identity/domain"
+	identityPostgres "github.com/postech-gr36/mecaniflow/internal/identity/infrastructure/postgres"
+
 	customerApi "github.com/postech-gr36/mecaniflow/internal/customer/api"
 	customerDomain "github.com/postech-gr36/mecaniflow/internal/customer/domain"
 	customerPostgres "github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
@@ -40,6 +44,11 @@ func main() {
 	}
 	log.Info("database connected", "host", cfg.DB.Host, "name", cfg.DB.Name)
 
+	if err := db.AutoMigrate(&identityPostgres.IdentityModel{}); err != nil {
+		log.Error("failed to run migrations for identities", "error", err)
+		os.Exit(1)
+	}
+
 	if err := db.AutoMigrate(&customerPostgres.CustomerModel{}); err != nil {
 		log.Error("failed to run migrations for customers", "error", err)
 		os.Exit(1)
@@ -50,6 +59,10 @@ func main() {
 		os.Exit(1)
 	}
 
+	identityRepo := identityPostgres.NewIdentityRepository(db)
+	authService := identityDomain.NewAuthSrv(identityRepo)
+	authHandler := identityApi.NewAuthHandler(authService, cfg.SecretKey)
+
 	customerRepo := customerPostgres.NewCustomerRepository(db)
 	customerService := customerDomain.NewCustomerService(customerRepo)
 	customerHandler := customerApi.NewCustomerHandler(customerService)
@@ -58,7 +71,7 @@ func main() {
 	supplyService := supplyDomain.NewSupplyService(supplyRepo)
 	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
 
-	server := httpserver.New(cfg.Port, cfg.SecretKey, customerHandler, supplyHandler)
+	server := httpserver.New(cfg.Port, cfg.SecretKey, customerHandler, supplyHandler, authHandler)
 	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
 	if err := server.ListenAndServe(); err != nil {
 		log.Error("http server stopped", "error", err)
