@@ -41,6 +41,22 @@ func runMigrations(db *gorm.DB, log *slog.Logger) {
 	}
 }
 
+func buildHandlers(db *gorm.DB) []httpserver.Routes {
+	customerRepo := customerPostgres.NewCustomerRepository(db)
+	customerService := customerDomain.NewCustomerSrv(customerRepo)
+	customerHandler := customerApi.NewCustomerHandler(customerService)
+
+	supplyRepo := supplyPostgres.NewSupplyRepository(db)
+	supplyService := supplyDomain.NewSupplySrv(supplyRepo)
+	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
+
+	serviceRepo := servicePostgres.NewServiceRepository(db)
+	serviceSrv := serviceDomain.NewServiceSrv(serviceRepo)
+	serviceHandler := serviceApi.NewServiceHandler(serviceSrv)
+
+	return []httpserver.Routes{customerHandler, supplyHandler, serviceHandler}
+}
+
 func main() {
 	cfg, err := config.Load()
 	if err != nil {
@@ -60,19 +76,7 @@ func main() {
 
 	runMigrations(db, log)
 
-	customerRepo := customerPostgres.NewCustomerRepository(db)
-	customerService := customerDomain.NewCustomerSrv(customerRepo)
-	customerHandler := customerApi.NewCustomerHandler(customerService)
-
-	supplyRepo := supplyPostgres.NewSupplyRepository(db)
-	supplyService := supplyDomain.NewSupplySrv(supplyRepo)
-	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
-
-	serviceRepo := servicePostgres.NewServiceRepository(db)
-	serviceSrv := serviceDomain.NewServiceSrv(serviceRepo)
-	serviceHandler := serviceApi.NewServiceHandler(serviceSrv)
-
-	server := httpserver.New(cfg.Port, customerHandler, supplyHandler, serviceHandler)
+	server := httpserver.New(cfg.Port, buildHandlers(db)...)
 
 	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
 
