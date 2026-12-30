@@ -14,9 +14,8 @@ import (
 )
 
 const (
-	adminName     = "Administrador Demo"
-	adminEmail    = "admin@mecaniflow.com"
-	adminPassword = "mecaniflow123"
+	adminName  = "Administrador Demo"
+	adminEmail = "admin@mecaniflow.com"
 )
 
 func main() {
@@ -39,7 +38,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	created, err := identityPostgres.Seed(db, adminName, adminEmail, adminPassword, domain.AccessLevelAdmin)
+	created, err := identityPostgres.Seed(db, adminName, adminEmail, cfg.DefaultPassword, domain.AccessLevelAdmin)
 	if err != nil {
 		log.Error("failed to seed admin", "error", err)
 		os.Exit(1)
