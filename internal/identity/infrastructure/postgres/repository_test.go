@@ -76,3 +76,15 @@ func TestFindByEmailNotFound(t *testing.T) {
 		t.Errorf("expected identity not found, got %v", err)
 	}
 }
+
+func TestFindByEmailError(t *testing.T) {
+	errDB := errors.New("db error")
+	repo, mock := newRepo(t)
+	mock.ExpectQuery(findByEmailQuery).
+		WithArgs("teste@email.com", 1).
+		WillReturnError(errDB)
+
+	if _, err := repo.FindByEmail("teste@email.com"); !errors.Is(err, errDB) {
+		t.Errorf("expected db error, got %v", err)
+	}
+}
