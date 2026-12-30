@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/tailscale/golang-x-crypto/bcrypt"
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/postech-gr36/mecaniflow/internal/identity/domain"
 )

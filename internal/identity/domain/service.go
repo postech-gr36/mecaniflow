@@ -3,7 +3,7 @@ package domain
 import (
 	"errors"
 
-	"github.com/tailscale/golang-x-crypto/bcrypt"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthSrv struct {

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/tailscale/golang-x-crypto/bcrypt"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type fakeIdentityRepository struct {

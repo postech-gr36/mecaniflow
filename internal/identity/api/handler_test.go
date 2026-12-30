@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tailscale/golang-x-crypto/bcrypt"
+	"golang.org/x/crypto/bcrypt"
 
 	"github.com/postech-gr36/mecaniflow/internal/identity/domain"
 	"github.com/postech-gr36/mecaniflow/internal/platform/token"

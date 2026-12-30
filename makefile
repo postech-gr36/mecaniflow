@@ -1,5 +1,5 @@
 GOLANGCI_VERSION = v2.13.2
-GO_LINT_TOOLCHAIN = go1.26.10
+GO_LINT_TOOLCHAIN = go1.26.12
 
 help:
 	@echo "make run        roda a API localmente"
