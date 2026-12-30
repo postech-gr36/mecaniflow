@@ -18,6 +18,8 @@ require (
 	github.com/jackc/puddle/v2 v2.2.2 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
+	github.com/tailscale/golang-x-crypto v0.91.0 // indirect
+	golang.org/x/crypto v0.23.1-0.20240522200748-44c9b0ff9e71 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
 )
