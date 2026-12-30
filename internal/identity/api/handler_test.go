@@ -47,7 +47,7 @@ func login(t *testing.T, jwtSecret, body string, repoErr error) *httptest.Respon
 		err:      repoErr,
 	}
 	mux := http.NewServeMux()
-	NewAuthHandler(domain.NewAuthSrv(repo), jwtSecret).RegisterRoutes(mux)
+	NewAuthHandler(domain.NewAuthSrv(repo, hash), jwtSecret).RegisterRoutes(mux)
 
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/auth", strings.NewReader(body)))

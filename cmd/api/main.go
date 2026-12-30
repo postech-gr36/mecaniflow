@@ -4,6 +4,8 @@ import (
 	"log/slog"
 	"os"
 
+	"golang.org/x/crypto/bcrypt"
+
 	identityApi "github.com/postech-gr36/mecaniflow/internal/identity/api"
 	identityDomain "github.com/postech-gr36/mecaniflow/internal/identity/domain"
 	identityPostgres "github.com/postech-gr36/mecaniflow/internal/identity/infrastructure/postgres"
@@ -60,7 +62,13 @@ func main() {
 	}
 
 	identityRepo := identityPostgres.NewIdentityRepository(db)
-	authService := identityDomain.NewAuthSrv(identityRepo)
+
+	fakeHash, err := bcrypt.GenerateFromPassword([]byte(cfg.SecretHash), bcrypt.DefaultCost)
+	if err != nil {
+		log.Error("failed to hash SECRET_HASH", "error", err)
+		os.Exit(1)
+	}
+	authService := identityDomain.NewAuthSrv(identityRepo, fakeHash)
 	authHandler := identityApi.NewAuthHandler(authService, cfg.SecretKey)
 
 	customerRepo := customerPostgres.NewCustomerRepository(db)

@@ -7,16 +7,18 @@ import (
 )
 
 type AuthSrv struct {
-	repo IdentityRepository
+	repo     IdentityRepository
+	fakeHash []byte
 }
 
-func NewAuthSrv(repo IdentityRepository) *AuthSrv {
-	return &AuthSrv{repo: repo}
+func NewAuthSrv(repo IdentityRepository, fakeHash []byte) *AuthSrv {
+	return &AuthSrv{repo: repo, fakeHash: fakeHash}
 }
 
 func (s *AuthSrv) Login(email string, password string) (*Identity, error) {
 	identity, err := s.repo.FindByEmail(email)
 	if errors.Is(err, ErrUserNotFound) {
+		_ = bcrypt.CompareHashAndPassword(s.fakeHash, []byte(password))
 		return nil, ErrInvalidCredentials
 	}
 	if err != nil {

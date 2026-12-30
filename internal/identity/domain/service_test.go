@@ -29,9 +29,11 @@ func hashPassword(t *testing.T, password string) string {
 
 func TestLogin(t *testing.T) {
 	const (
-		email    = "janedoe@email.com"
-		password = "s3cret"
+		email      = "janedoe@email.com"
+		password   = "s3cret"
+		fakeSecret = "fake-secret"
 	)
+	fakeHash := []byte(hashPassword(t, fakeSecret))
 	errDB := errors.New("connection refused")
 
 	tests := []struct {
@@ -70,6 +72,12 @@ func TestLogin(t *testing.T) {
 			wantErr:  ErrInvalidCredentials,
 		},
 		{
+			name:     "user not found with the fake secret as password",
+			repo:     &fakeIdentityRepository{err: ErrUserNotFound},
+			password: fakeSecret,
+			wantErr:  ErrInvalidCredentials,
+		},
+		{
 			name:     "repository error is propagated",
 			repo:     &fakeIdentityRepository{err: errDB},
 			password: password,
@@ -79,7 +87,7 @@ func TestLogin(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			srv := NewAuthSrv(tt.repo)
+			srv := NewAuthSrv(tt.repo, fakeHash)
 
 			identity, err := srv.Login(email, tt.password)
 
