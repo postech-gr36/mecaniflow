@@ -37,10 +37,12 @@ func newRepo(t *testing.T) (*IdentityRepository, sqlmock.Sqlmock) {
 	return NewIdentityRepository(db), mock
 }
 
-func row(id int, name, document, email string) []driver.Value {
+func row(id int, name, email string) []driver.Value {
 	now := time.Now()
-	return []driver.Value{id, now, now, nil, name, document, "11999999999", email}
+	return []driver.Value{id, name, email, "hashed-password", int(domain.AccessLevelAdmin), now, now, nil}
 }
+
+const findByEmailQuery = `SELECT \* FROM "identities" WHERE email = \$1 AND "identities"."deleted_at" IS NULL ORDER BY "identities"."id" LIMIT \$2`
 
 func TestTableName(t *testing.T) {
 	if (IdentityModel{}).TableName() != "identities" {
@@ -50,23 +52,24 @@ func TestTableName(t *testing.T) {
 
 func TestFindByEmail(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectQuery(`SELECT \* FROM "identities" WHERE "identities"."email" = \$1`).
-		WithArgs("teste@email.com").
-		WillReturnRows(sqlmock.NewRows(columns).AddRow(row(1, "João", "12345678909", "teste@email.com")...))
+	mock.ExpectQuery(findByEmailQuery).
+		WithArgs("teste@email.com", 1).
+		WillReturnRows(sqlmock.NewRows(columns).AddRow(row(1, "João", "teste@email.com")...))
 
 	identity, err := repo.FindByEmail("teste@email.com")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if identity.ID != 1 || identity.Name != "João" || identity.Email != "teste@email.com" {
+	if identity.ID != 1 || identity.Name != "João" || identity.Email != "teste@email.com" ||
+		identity.PasswordHash != "hashed-password" || identity.AccessLevel != domain.AccessLevelAdmin {
 		t.Errorf("unexpected identity: %+v", identity)
 	}
 }
 
 func TestFindByEmailNotFound(t *testing.T) {
 	repo, mock := newRepo(t)
-	mock.ExpectQuery(`SELECT \* FROM "identities" WHERE "identities"."email" = \$1`).
-		WithArgs("teste@email.com").
+	mock.ExpectQuery(findByEmailQuery).
+		WithArgs("teste@email.com", 1).
 		WillReturnRows(sqlmock.NewRows(columns))
 
 	if _, err := repo.FindByEmail("teste@email.com"); !errors.Is(err, domain.ErrUserNotFound) {
