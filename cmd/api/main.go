@@ -4,6 +4,8 @@ import (
 	"log/slog"
 	"os"
 
+	"gorm.io/gorm"
+
 	customerApi "github.com/postech-gr36/mecaniflow/internal/customer/api"
 	customerDomain "github.com/postech-gr36/mecaniflow/internal/customer/domain"
 	customerPostgres "github.com/postech-gr36/mecaniflow/internal/customer/infrastructure/postgres"
@@ -12,11 +14,32 @@ import (
 	supplyDomain "github.com/postech-gr36/mecaniflow/internal/supplies/domain"
 	supplyPostgres "github.com/postech-gr36/mecaniflow/internal/supplies/infrastructure/postgres"
 
+	serviceApi "github.com/postech-gr36/mecaniflow/internal/services/api"
+	serviceDomain "github.com/postech-gr36/mecaniflow/internal/services/domain"
+	servicePostgres "github.com/postech-gr36/mecaniflow/internal/services/infrastructure/postgres"
+
 	"github.com/postech-gr36/mecaniflow/internal/platform/config"
 	"github.com/postech-gr36/mecaniflow/internal/platform/database"
 	"github.com/postech-gr36/mecaniflow/internal/platform/httpserver"
 	"github.com/postech-gr36/mecaniflow/internal/platform/logger"
 )
+
+func runMigrations(db *gorm.DB, log *slog.Logger) {
+	if err := db.AutoMigrate(&customerPostgres.CustomerModel{}); err != nil {
+		log.Error("failed to run migrations for customers", "error", err)
+		os.Exit(1)
+	}
+
+	if err := db.AutoMigrate(&supplyPostgres.SupplyModel{}); err != nil {
+		log.Error("failed to run migrations for supplies", "error", err)
+		os.Exit(1)
+	}
+
+	if err := db.AutoMigrate(&servicePostgres.ServiceModel{}); err != nil {
+		log.Error("failed to run migrations for supplies", "error", err)
+		os.Exit(1)
+	}
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -35,15 +58,7 @@ func main() {
 	}
 	log.Info("database connected", "host", cfg.DB.Host, "name", cfg.DB.Name)
 
-	if err := db.AutoMigrate(&customerPostgres.CustomerModel{}); err != nil {
-		log.Error("failed to run migrations for customers", "error", err)
-		os.Exit(1)
-	}
-
-	if err := db.AutoMigrate(&supplyPostgres.SupplyModel{}); err != nil {
-		log.Error("failed to run migrations for supplies", "error", err)
-		os.Exit(1)
-	}
+	runMigrations(db, log)
 
 	customerRepo := customerPostgres.NewCustomerRepository(db)
 	customerService := customerDomain.NewCustomerService(customerRepo)
@@ -53,8 +68,14 @@ func main() {
 	supplyService := supplyDomain.NewSupplyService(supplyRepo)
 	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
 
-	server := httpserver.New(cfg.Port, customerHandler, supplyHandler)
+	serviceRepo := servicePostgres.NewServiceRepository(db)
+	serviceSrv := serviceDomain.NewServiceSrv(serviceRepo)
+	serviceHandler := serviceApi.NewServiceHandler(serviceSrv)
+
+	server := httpserver.New(cfg.Port, customerHandler, supplyHandler, serviceHandler)
+
 	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
+
 	if err := server.ListenAndServe(); err != nil {
 		log.Error("http server stopped", "error", err)
 		os.Exit(1)
