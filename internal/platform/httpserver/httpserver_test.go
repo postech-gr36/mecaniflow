@@ -15,7 +15,7 @@ func (pingHandler) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func TestNew(t *testing.T) {
-	server := New("8080", pingHandler{})
+	server := New("8080", secret, pingHandler{})
 
 	if server.Addr != ":8080" {
 		t.Errorf("expected :8080, got %s", server.Addr)
@@ -27,7 +27,7 @@ func TestNew(t *testing.T) {
 		body   string
 	}{
 		{"/health", http.StatusOK, "OK"},
-		{"/ping", http.StatusOK, "pong"},
+		{"/ping", http.StatusUnauthorized, "Unauthorized\n"},
 		{"/notfound", http.StatusNotFound, "404 page not found\n"},
 	}
 

@@ -28,6 +28,11 @@ func main() {
 	log := logger.New(cfg.LogLevel)
 	slog.SetDefault(log)
 
+	if len(cfg.SecretKey) < 32 {
+		log.Error("SECRET_KEY must have at least 32 characters")
+		os.Exit(1)
+	}
+
 	db, err := database.Connect(cfg.DB)
 	if err != nil {
 		log.Error("failed to connect to database", "error", err)
@@ -53,7 +58,7 @@ func main() {
 	supplyService := supplyDomain.NewSupplyService(supplyRepo)
 	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
 
-	server := httpserver.New(cfg.Port, customerHandler, supplyHandler)
+	server := httpserver.New(cfg.Port, cfg.SecretKey, customerHandler, supplyHandler)
 	log.Info("http server started", "port", cfg.Port, "level", cfg.LogLevel)
 	if err := server.ListenAndServe(); err != nil {
 		log.Error("http server stopped", "error", err)

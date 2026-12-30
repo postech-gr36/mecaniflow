@@ -34,6 +34,7 @@ jobs:
           DB_USER: ${{ secrets.POSTGRES_USER }}
           DB_PWD: ${{ secrets.POSTGRES_PASSWORD }}
           DB_NAME: ${{ secrets.POSTGRES_DB }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
         run: make up
 
       - name: Lint
