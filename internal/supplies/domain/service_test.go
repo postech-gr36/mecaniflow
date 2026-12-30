@@ -61,8 +61,8 @@ func (m *repoMock) Delete(id uint) error {
 	return nil
 }
 
-func TestSupplyService(t *testing.T) {
-	service := NewSupplyService(newRepoMock())
+func TestSupplySrv(t *testing.T) {
+	service := NewSupplySrv(newRepoMock())
 
 	supply := &Supply{Name: "<supply name>", Description: "<supply description>"}
 	if err := service.CreateSupply(supply); err != nil {
@@ -101,10 +101,10 @@ func TestSupplyService(t *testing.T) {
 	}
 }
 
-func TestSupplyServiceErrors(t *testing.T) {
+func TestSupplySrvErrors(t *testing.T) {
 	repo := newRepoMock()
 	repo.err = errors.New("db error")
-	service := NewSupplyService(repo)
+	service := NewSupplySrv(repo)
 
 	if err := service.CreateSupply(&Supply{}); err == nil {
 		t.Error("CreateSupply should fail")
@@ -126,7 +126,7 @@ func TestSupplyServiceErrors(t *testing.T) {
 func TestCreateSupplyRepoError(t *testing.T) {
 	repo := newRepoMock()
 	repo.err = errors.New("db error")
-	service := NewSupplyService(repo)
+	service := NewSupplySrv(repo)
 
 	if err := service.CreateSupply(&Supply{Name: "<supply name>"}); !errors.Is(err, repo.err) {
 		t.Errorf("expected db error, got %v", err)

@@ -1,18 +1,18 @@
 package domain
 
-type SupplyService struct {
+type SupplySrv struct {
 	repo SupplyRepository
 }
 
-func NewSupplyService(repo SupplyRepository) *SupplyService {
-	return &SupplyService{repo: repo}
+func NewSupplySrv(repo SupplyRepository) *SupplySrv {
+	return &SupplySrv{repo: repo}
 }
 
-func (s *SupplyService) CreateSupply(supply *Supply) error {
+func (s *SupplySrv) CreateSupply(supply *Supply) error {
 	return s.repo.Save(supply)
 }
 
-func (s *SupplyService) GetAllSupplies() ([]*Supply, error) {
+func (s *SupplySrv) GetAllSupplies() ([]*Supply, error) {
 	supplies, err := s.repo.FindAll()
 	if err != nil {
 		return nil, err
@@ -20,7 +20,7 @@ func (s *SupplyService) GetAllSupplies() ([]*Supply, error) {
 	return supplies, nil
 }
 
-func (s *SupplyService) GetSupplyByID(id uint) (*Supply, error) {
+func (s *SupplySrv) GetSupplyByID(id uint) (*Supply, error) {
 	supply, err := s.repo.FindByID(id)
 	if err != nil {
 		return nil, err
@@ -28,14 +28,14 @@ func (s *SupplyService) GetSupplyByID(id uint) (*Supply, error) {
 	return supply, nil
 }
 
-func (s *SupplyService) UpdateSupply(supply *Supply) error {
+func (s *SupplySrv) UpdateSupply(supply *Supply) error {
 	if _, err := s.repo.FindByID(supply.ID); err != nil {
 		return err
 	}
 	return s.repo.Update(supply)
 }
 
-func (s *SupplyService) DeleteSupply(id uint) error {
+func (s *SupplySrv) DeleteSupply(id uint) error {
 	err := s.repo.Delete(id)
 	if err != nil {
 		return err

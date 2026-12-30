@@ -61,11 +61,11 @@ func main() {
 	runMigrations(db, log)
 
 	customerRepo := customerPostgres.NewCustomerRepository(db)
-	customerService := customerDomain.NewCustomerService(customerRepo)
+	customerService := customerDomain.NewCustomerSrv(customerRepo)
 	customerHandler := customerApi.NewCustomerHandler(customerService)
 
 	supplyRepo := supplyPostgres.NewSupplyRepository(db)
-	supplyService := supplyDomain.NewSupplyService(supplyRepo)
+	supplyService := supplyDomain.NewSupplySrv(supplyRepo)
 	supplyHandler := supplyApi.NewSupplyHandler(supplyService)
 
 	serviceRepo := servicePostgres.NewServiceRepository(db)

@@ -28,10 +28,10 @@ type SupplyResponse struct {
 }
 
 type SupplyHandler struct {
-	service *domain.SupplyService
+	service *domain.SupplySrv
 }
 
-func NewSupplyHandler(service *domain.SupplyService) *SupplyHandler {
+func NewSupplyHandler(service *domain.SupplySrv) *SupplyHandler {
 	return &SupplyHandler{service: service}
 }
 
@@ -65,7 +65,7 @@ func (h *SupplyHandler) CreateSupply(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func (h *SupplyHandler) GetAllSupplies(w http.ResponseWriter, r *http.Request) {
+func (h *SupplyHandler) GetAllSupplies(w http.ResponseWriter, _ *http.Request) {
 	supplies, err := h.service.GetAllSupplies()
 	if err != nil {
 		http.Error(w, "Failed to retrieve supplies", http.StatusInternalServerError)

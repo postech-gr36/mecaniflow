@@ -73,8 +73,8 @@ func (m *repoMock) Delete(id uint) error {
 	return nil
 }
 
-func TestCustomerService(t *testing.T) {
-	service := NewCustomerService(newRepoMock())
+func TestCustomerSrv(t *testing.T) {
+	service := NewCustomerSrv(newRepoMock())
 
 	customer := &Customer{Name: "João", Document: "12345678909"}
 	if err := service.CreateCustomer(customer); err != nil {
@@ -125,10 +125,10 @@ func TestCustomerService(t *testing.T) {
 	}
 }
 
-func TestCustomerServiceErrors(t *testing.T) {
+func TestCustomerSrvErrors(t *testing.T) {
 	repo := newRepoMock()
 	repo.err = errors.New("db error")
-	service := NewCustomerService(repo)
+	service := NewCustomerSrv(repo)
 
 	if err := service.CreateCustomer(&Customer{}); err == nil {
 		t.Error("CreateCustomer should fail")
@@ -151,7 +151,7 @@ func TestCustomerServiceErrors(t *testing.T) {
 }
 
 func TestCreateCustomerValidation(t *testing.T) {
-	service := NewCustomerService(newRepoMock())
+	service := NewCustomerSrv(newRepoMock())
 
 	if err := service.CreateCustomer(&Customer{Document: "123.456.789-00"}); !errors.Is(err, ErrInvalidDocument) {
 		t.Errorf("expected ErrInvalidDocument, got %v", err)
@@ -176,7 +176,7 @@ func TestCreateCustomerValidation(t *testing.T) {
 }
 
 func TestUpdateCustomerValidation(t *testing.T) {
-	service := NewCustomerService(newRepoMock())
+	service := NewCustomerSrv(newRepoMock())
 	joao := &Customer{Name: "João", Document: "12345678909"}
 	maria := &Customer{Name: "Maria", Document: "98765432100"}
 	if err := service.CreateCustomer(joao); err != nil {
@@ -203,7 +203,7 @@ func TestUpdateCustomerValidation(t *testing.T) {
 func TestCreateCustomerRepoError(t *testing.T) {
 	repo := newRepoMock()
 	repo.err = errors.New("db error")
-	service := NewCustomerService(repo)
+	service := NewCustomerSrv(repo)
 
 	if err := service.CreateCustomer(&Customer{Document: "12345678909"}); !errors.Is(err, repo.err) {
 		t.Errorf("expected db error, got %v", err)
