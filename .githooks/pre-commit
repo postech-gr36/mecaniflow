@@ -1,8 +1,17 @@
 #!/bin/sh
+# Roda lint e testes antes de todo commit. Se algum falhar, o commit é abortado.
+# Para pular em uma emergência: git commit --no-verify
 
-files=$(git diff --cached --name-only --diff-filter=ACM -- '*.go')
-if [ -z "$files" ]; then
-	exit 0
+echo "pre-commit: rodando lint..."
+if ! make lint; then
+	echo "pre-commit: lint falhou, commit abortado."
+	exit 1
 fi
 
-make lint && make test
+echo "pre-commit: rodando testes..."
+if ! make test; then
+	echo "pre-commit: testes falharam, commit abortado."
+	exit 1
+fi
+
+echo "pre-commit: lint e testes ok."

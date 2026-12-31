@@ -14,11 +14,17 @@ import (
 )
 
 func Connect(c config.DBConfig) (*gorm.DB, error) {
-	conStr := "postgres://" + c.User + ":" + c.Password + "@" + c.Host + ":" + c.Port + "/" + c.Name + "?sslmode=" + c.SSLMode
-
 	slog.Debug("connecting to database", "host", c.Host, "port", c.Port, "name", c.Name)
 
-	db, err := gorm.Open(postgres.Open(conStr), &gorm.Config{
+	return open(postgres.Open(dsn(c)), c)
+}
+
+func dsn(c config.DBConfig) string {
+	return "postgres://" + c.User + ":" + c.Password + "@" + c.Host + ":" + c.Port + "/" + c.Name + "?sslmode=" + c.SSLMode
+}
+
+func open(dialector gorm.Dialector, c config.DBConfig) (*gorm.DB, error) {
+	db, err := gorm.Open(dialector, &gorm.Config{
 		Logger: logger.NewSlogLogger(slog.Default(), logger.Config{
 			LogLevel:                  logger.Warn,
 			SlowThreshold:             200 * time.Millisecond,
