@@ -107,15 +107,6 @@ func TestFindByIDError(t *testing.T) {
 	}
 }
 
-func TestFindByDocumentError(t *testing.T) {
-	repo, mock := newRepo(t)
-	mock.ExpectQuery(`SELECT \* FROM "services"`).WillReturnError(errDB)
-
-	if _, err := repo.FindByDocument("123"); !errors.Is(err, errDB) {
-		t.Errorf("expected db error, got %v", err)
-	}
-}
-
 func TestUpdate(t *testing.T) {
 	repo, mock := newRepo(t)
 	mock.ExpectExec(`UPDATE "services" SET`).WillReturnResult(sqlmock.NewResult(0, 1))

@@ -30,24 +30,24 @@ import (
 	"github.com/postech-gr36/mecaniflow/internal/platform/logger"
 )
 
-func runMigrations(db *gorm.DB, log *slog.Logger) {
+func runMigrations(db *gorm.DB) {
 	if err := db.AutoMigrate(&identityPostgres.IdentityModel{}); err != nil {
-		log.Error("failed to run migrations for identities", "error", err)
+		slog.Error("failed to run migrations for identities", "error", err)
 		os.Exit(1)
 	}
 
 	if err := db.AutoMigrate(&customerPostgres.CustomerModel{}); err != nil {
-		log.Error("failed to run migrations for customers", "error", err)
+		slog.Error("failed to run migrations for customers", "error", err)
 		os.Exit(1)
 	}
 
 	if err := db.AutoMigrate(&supplyPostgres.SupplyModel{}); err != nil {
-		log.Error("failed to run migrations for supplies", "error", err)
+		slog.Error("failed to run migrations for supplies", "error", err)
 		os.Exit(1)
 	}
 
 	if err := db.AutoMigrate(&servicePostgres.ServiceModel{}); err != nil {
-		log.Error("failed to run migrations for supplies", "error", err)
+		slog.Error("failed to run migrations for supplies", "error", err)
 		os.Exit(1)
 	}
 }
@@ -95,7 +95,7 @@ func main() {
 	}
 	log.Info("database connected", "host", cfg.DB.Host, "name", cfg.DB.Name)
 
-	runMigrations(db, log)
+	runMigrations(db)
 
 	server := httpserver.New(cfg.Port, cfg.SecretKey, buildHandlers(db, &cfg)...)
 

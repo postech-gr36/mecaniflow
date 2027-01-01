@@ -3,6 +3,7 @@
 package httpserver
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 )
@@ -13,17 +14,23 @@ type Routes interface {
 }
 
 func New(port, jwtSecret string, handlers ...Routes) *http.Server {
+	slog.Debug("creating HTTP server")
 	mux := http.NewServeMux()
 
+	slog.Debug("registering health route")
 	// TODO Implements error handling and Swagger UI.
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("OK"))
 	})
 
+	slog.Debug("registering routes")
+
 	for _, handler := range handlers {
 		handler.RegisterRoutes(mux)
 	}
+
+	slog.Debug("done, starting HTTP server")
 
 	return &http.Server{
 		Addr:              ":" + port,
