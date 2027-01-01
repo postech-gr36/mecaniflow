@@ -74,7 +74,7 @@ func setup(repoErr error) *http.ServeMux {
 		err: repoErr,
 	}
 	mux := http.NewServeMux()
-	NewSupplyHandler(domain.NewSupplyService(repo)).RegisterRoutes(mux)
+	NewSupplyHandler(domain.NewSupplySrv(repo)).RegisterRoutes(mux)
 	return mux
 }
 

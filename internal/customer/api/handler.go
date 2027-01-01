@@ -26,10 +26,10 @@ type CustomerResponse struct {
 }
 
 type CustomerHandler struct {
-	service *domain.CustomerService
+	service *domain.CustomerSrv
 }
 
-func NewCustomerHandler(service *domain.CustomerService) *CustomerHandler {
+func NewCustomerHandler(service *domain.CustomerSrv) *CustomerHandler {
 	return &CustomerHandler{service: service}
 }
 
@@ -64,7 +64,7 @@ func (h *CustomerHandler) CreateCustomer(w http.ResponseWriter, r *http.Request)
 	}
 }
 
-func (h *CustomerHandler) GetAllCustomers(w http.ResponseWriter, r *http.Request) {
+func (h *CustomerHandler) GetAllCustomers(w http.ResponseWriter, _ *http.Request) {
 	customers, err := h.service.GetAllCustomers()
 	if err != nil {
 		http.Error(w, "Failed to retrieve customers", http.StatusInternalServerError)
